@@ -12,16 +12,15 @@ Add shallow git submodules under `vendor/` for on-disk product UX references. Cu
 
 | Path | Upstream | Use |
 |---|---|---|
+| `vendor/archify` | https://github.com/tt-a1i/archify.git | Product / architecture authoring UX |
 | `vendor/diagram-design` | https://github.com/cathrynlavery/diagram-design.git | Diagram design / presentation UX |
-
-(`vendor/archify` was added with this decision and later removed from `.gitmodules`; cite upstream [tt-a1i/archify](https://github.com/tt-a1i/archify) when needed, not a local submodule path.)
 
 Authority split (also in [AGENTS.md](../../../../AGENTS.md) and [vendor/README.md](../../../../vendor/README.md)):
 
 - **Engine** (paint, interactions, chrome, geometry) → twaver clean-room.
-- **Product UX** → `vendor/diagram-design`, ideas only.
+- **Product UX** → these two submodules, ideas only.
 
-Neither tree is a workspace package; `src/` and `demo/` must not import them. `.gitmodules` sets `shallow = true`.
+Neither tree is a workspace package; `src/` and `demo/` must not import them. `.gitmodules` sets `shallow = true` (`archify` is large) and tracks `main`.
 
 ## Alternatives considered
 
@@ -32,10 +31,10 @@ Neither tree is a workspace package; `src/` and `demo/` must not import them. `.
 ## Consequences
 
 - Fresh clones need `git submodule update --init --depth 1`.
-- Product UX proposals may cite `vendor/diagram-design`; engine PRs still justify against twaver clean-room rules.
-- topo-diagram layout recipes/goldens port authoring discipline from product refs without importing them — see [topo-diagram layout recipes](../feature/2026-11-20-topo-diagram-layout-recipes.md).
+- Product UX proposals may cite `vendor/archify` / `vendor/diagram-design`; engine PRs still justify against twaver clean-room rules.
+- topo-diagram layout recipes/goldens port authoring discipline from these trees without importing them — see [topo-diagram layout recipes](../feature/2026-11-20-topo-diagram-layout-recipes.md).
 
 ## Testing
 
-- `git submodule status` lists `vendor/diagram-design` (and the other vendor refs) on their tracked branches.
+- `git submodule status` lists both paths on `main`.
 - `pnpm run doc-sync`.

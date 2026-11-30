@@ -1,6 +1,6 @@
 # Layout recipes (topo GraphDocument)
 
-Product-level authoring borrowed from `vendor/diagram-design` (budgets, connector discipline, type recipes) and upstream archify practice (parameter → coordinate, then validate). Engine paint/routing still follows aitopo / twaver clean-room rules in `dialect-graph-document.md`.
+Product-level authoring borrowed from `vendor/diagram-design` (budgets, connector discipline, type recipes) and `vendor/archify` (parameter → coordinate, then validate). Engine paint/routing still follows aitopo / twaver clean-room rules in `dialect-graph-document.md`.
 
 Load this file when the diagram is a **flowchart, data-flow, swimlane, state machine, or feedback loop**. Pair with [`layout-verify.md`](layout-verify.md) before emit.
 

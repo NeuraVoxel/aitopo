@@ -4,7 +4,7 @@ Status: implemented
 
 ## Problem
 
-topo-diagram already asked for a grid and orthogonal links, but agents still freestyled coordinates, so flowcharts looked messy. Product references in `vendor/diagram-design` (and formerly `vendor/archify`) encode tighter budgets, connector rules, and parameter→coordinate recipes that were not wired into the skill.
+topo-diagram already asked for a grid and orthogonal links, but agents still freestyled coordinates, so flowcharts looked messy. Product references in `vendor/diagram-design` and `vendor/archify` encode tighter budgets, connector rules, and parameter→coordinate recipes that were not wired into the skill.
 
 ## Decision
 
@@ -19,7 +19,7 @@ Engine paint/routing remains aitopo / twaver clean-room; vendor submodules stay 
 
 ## Alternatives considered
 
-- **Import diagram-design (or upstream archify) renderers into aitopo:** rejected — wrong layer; product refs must not enter `src/`.
+- **Import archify/diagram-design renderers into aitopo:** rejected — wrong layer; product refs must not enter `src/`.
 - **Rely on `network.layout('grid')` after messy JSON:** rejected — cannot fix bad topology or spider-webs.
 - **SVG-only flowchart track:** rejected — topo already owns interactive flow; discipline belongs in GraphDocument authoring.
 

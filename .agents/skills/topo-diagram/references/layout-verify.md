@@ -1,6 +1,6 @@
 # Layout verify (pre-emit)
 
-Run mentally or as a punch-list after drafting `diagram.graph.json`. Inspired by diagram-design §9 and upstream archify-style validate/repair — **no** SVG verifier in this skill yet; failures are fixed by rewriting the GraphDocument.
+Run mentally or as a punch-list after drafting `diagram.graph.json`. Inspired by diagram-design §9 and archify validate/repair — **no** SVG verifier in this skill yet; failures are fixed by rewriting the GraphDocument.
 
 ## Topology budget
 

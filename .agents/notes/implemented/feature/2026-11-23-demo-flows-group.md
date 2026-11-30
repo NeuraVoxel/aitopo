@@ -4,7 +4,7 @@ Status: implemented
 
 ## Problem
 
-The demo catalog had element, agent, and DSH showcases, but no nav column for the flowchart / data-flow / swimlane / state / process / loop recipes that product references (`vendor/diagram-design`) and the topo-diagram skill already document. Authors had nowhere in the live demo to compare those layout patterns on the engine.
+The demo catalog had element, agent, and DSH showcases, but no nav column for the flowchart / data-flow / swimlane / state / process / loop recipes that product references (`vendor/diagram-design`, `vendor/archify`) and the topo-diagram skill already document. Authors had nowhere in the live demo to compare those layout patterns on the engine.
 
 ## Decision
 
