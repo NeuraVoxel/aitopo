@@ -1,8 +1,8 @@
 /*!
  * topo-diagram skill — aitopo IIFE bundle
  * engine: @neuravoxel/aitopo@0.2.0
- * git: ee907ac
- * packed: 2026-11-30T05:38:46.111Z
+ * git: 6da5d99
+ * packed: 2026-11-30T05:40:48.723Z
  * contract: Network, parseDocument, CreateEdgeInteraction, layoutGrid, layoutFlowColumns
  * Do not hand-edit. Regenerate: pnpm run bundle:topo-diagram-skill
  */

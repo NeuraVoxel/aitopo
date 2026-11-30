@@ -44,6 +44,17 @@ await build({
     sourcemap: true,
     minify: true,
     target: 'es2022',
+    rollupOptions: {
+      // zod v4 embeds `@__PURE__` inside block comments Rollup cannot parse;
+      // it drops them and continues — noise only, not a bundle failure.
+      onwarn(warning, warn) {
+        const text = warning.message ?? ''
+        if (text.includes('@__PURE__') && text.includes('Rollup cannot interpret')) {
+          return
+        }
+        warn(warning)
+      },
+    },
   },
 })
 
