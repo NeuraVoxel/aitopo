@@ -1,16 +1,15 @@
-[submodule "vendor/archify"]
-	path = vendor/archify
-	url = https://github.com/tt-a1i/archify.git
-	shallow = true
 [submodule "vendor/diagram-design"]
 	path = vendor/diagram-design
 	url = https://github.com/cathrynlavery/diagram-design.git
 	shallow = true
+	branch = main
 [submodule "vendor/nuplan-devkit"]
 	path = vendor/nuplan-devkit
 	url = https://github.com/motional/nuplan-devkit.git
 	shallow = true
+	branch = master
 [submodule "vendor/leafer-ui"]
 	path = vendor/leafer-ui
 	url = https://github.com/leaferjs/leafer-ui.git
 	shallow = true
+	branch = main
