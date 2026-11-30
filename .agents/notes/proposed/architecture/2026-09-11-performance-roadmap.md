@@ -20,7 +20,7 @@ Roadmap-wide non-goals: Attachment tree; MixedZoom; Overview/tile cache; copying
 | **M** | Spatial index for hit (and coarse cull); index lifetime tied to View geometry dirty | B + large A |
 | **N** | WebGL/hybrid backend only after published node/edge thresholds fail under J–M | B ceiling |
 
-Gap backlog lists Performance waves as `proposed`. Placement follows ai-eng design-spec rules: this note owns the roadmap; no standing checklist twin under `docs/`.
+Gap backlog lists Performance waves as `proposed`. Placement follows Agent Note design-spec rules: this note owns the roadmap; no standing checklist twin under `docs/`.
 
 ### Baseline vs twaver.vector (performance lens)
 
@@ -58,7 +58,7 @@ Ship (in Wave J) counters for scene vs overlay frames, dirty mode (`'all'` / rec
 - **Only optimize editor drag:** rejected — scope D requires observation and pan/zoom; J’s schedule fixes help all three with little risk.
 - **Tile cache / Overview as Wave L:** rejected — high cost, not required for current product surfaces; pan quality ladder is enough.
 - **Pixel hit-test before spatial index:** rejected — odd shapes benefit later; AABB/grid covers topology graphs first.
-- **Standing `docs/` checklist twin for wave detail:** rejected after ai-eng design-spec placement — agent plans stay in this note.
+- **Standing `docs/` checklist twin for wave detail:** rejected after Agent Note design-spec placement — agent plans stay in this note.
 
 ## Acceptance criteria
 

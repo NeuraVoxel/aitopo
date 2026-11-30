@@ -1,3 +1,4 @@
-# Approve native postinstall scripts required by vite/esbuild on fresh clones.
+# Approve native postinstall scripts required by vite/esbuild and lefthook hooks.
 allowBuilds:
   esbuild: true
+  lefthook: true

@@ -8,7 +8,7 @@ Canvas / infinite-canvas UI patterns (scene graph, edit tooling, dense paint) ha
 
 ## Decision
 
-Add a shallow git submodule at `vendor/leafer-ui` → https://github.com/leaferjs/leafer-ui.git (`shallow = true` in `.gitmodules`). It is a design reference only: ideas for canvas UI / performance, not a workspace package. `src/` and `demo/` must not import it or copy Leafer public API names. Catalogued in [vendor/README.md](../../../vendor/README.md) and [AGENTS.md](../../../AGENTS.md). Complements [vendor product references](2026-11-20-vendor-product-references.md) (product UX) and local twaver (engine paint/interaction authority).
+Add a shallow git submodule at `vendor/leafer-ui` → https://github.com/leaferjs/leafer-ui.git (`shallow = true` in `.gitmodules`). It is a design reference only: ideas for canvas UI / performance, not a workspace package. `src/` and `demo/` must not import it or copy Leafer public API names. Catalogued in [vendor/README.md](../../../../vendor/README.md) and [AGENTS.md](../../../../AGENTS.md). Complements [vendor product references](2026-11-20-vendor-product-references.md) (product UX) and local twaver (engine paint/interaction authority).
 
 ## Alternatives considered
 
@@ -24,4 +24,4 @@ Add a shallow git submodule at `vendor/leafer-ui` → https://github.com/leaferj
 ## Testing
 
 - `git submodule status` lists `vendor/leafer-ui`.
-- `pnpm run verify-notes`.
+- `pnpm run doc-sync`.

@@ -15,7 +15,7 @@ Add shallow git submodules under `vendor/`:
 | `vendor/archify` | https://github.com/tt-a1i/archify.git | Product / architecture authoring UX |
 | `vendor/diagram-design` | https://github.com/cathrynlavery/diagram-design.git | Diagram design / presentation UX |
 
-Authority split (also in [AGENTS.md](../../../AGENTS.md) and [vendor/README.md](../../../vendor/README.md)):
+Authority split (also in [AGENTS.md](../../../../AGENTS.md) and [vendor/README.md](../../../../vendor/README.md)):
 
 - **Engine** (paint, interactions, chrome, geometry) → twaver clean-room.
 - **Product UX** → these two submodules, ideas only.
@@ -37,4 +37,4 @@ Neither tree is a workspace package; `src/` and `demo/` must not import them. `.
 ## Testing
 
 - `git submodule status` lists both paths on `main`.
-- `ai-eng verify-notes .agents/notes`.
+- `pnpm run doc-sync`.

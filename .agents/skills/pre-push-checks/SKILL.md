@@ -1,6 +1,6 @@
 ---
 name: pre-push-checks
-description: Use before pushing, force-pushing, marking ready for review, or claiming checks pass on any repository initialized with @neuravoxel/ai-eng, to select the smallest tests and checks that cover the outgoing diff without reflexively running the full repository suite.
+description: Use before pushing, force-pushing, marking ready for review, or claiming checks pass, to select the smallest tests and checks that cover the outgoing diff without reflexively running the full repository suite.
 ---
 
 # Pre-Push Checks
@@ -23,10 +23,9 @@ git rev-parse --show-toplevel
 There is no universal local baseline beyond hooks the repository already defines. Every behavior change needs the narrowest available test or purpose-built check that would fail for its regression; add broader checks only for surfaces the diff actually reaches.
 
 - **Package or script behavior:** run the owning Vitest (or equivalent) file or focused test name. Add adjacent package tests when a shared contract changes; leave repository-wide coverage to CI unless the change is genuinely cross-cutting or the user requests it.
-- **Agent Notes under `.agents/notes/`:** run `ai-eng verify-notes .agents/notes` (or the package's `verify-notes` script).
-- **This kit repository:** also run `pnpm run test:coverage` when `src/` changes, `pnpm run test:smoke` when CLI emit or `init` scaffolding changes, and `pnpm run test:pack-smoke` when `files` / `bin` / `exports` or pack layout changes.
-- **Documentation or comments:** run the repository's documentation checks when it has them; otherwise review links and `git diff --check`.
-- **Expected output:** owner-local expected fixtures live next to the owning test. A top-level snapshot tree is only for full product round-trips the consumer defines; this kit does not ship recorded-session replay.
+- **Agent Notes under `.agents/notes/`:** run `pnpm run doc-sync`.
+- **Documentation or comments:** run `pnpm run doc-sync` when paired docs or notes change; otherwise review links and `git diff --check`.
+- **Expected output:** owner-local expected fixtures live next to the owning test.
 - **Package manifests, public exports, build configuration, or built runtime paths:** run `pnpm run build` / `typecheck` and the owning built-artifact smoke when those scripts exist.
 - **Real provider or agent behavior:** run the relevant e2e target when credentials are available; never print secrets.
 
@@ -34,7 +33,7 @@ Do not manually repeat a passing check merely because commit or push follows.
 
 ### Focus unit coverage on the affected source
 
-Test selection and coverage selection are separate. A file filter chooses which tests run, while coverage configuration otherwise may measure every `src/**/*.ts` file. When unit coverage is relevant, name both the owning tests and the source files whose coverage those tests must prove. Prefer per-`src` coverage gates; see [testing-policy](../../../docs/testing-policy.md).
+Test selection and coverage selection are separate. A file filter chooses which tests run, while coverage configuration otherwise may measure every `src/**/*.ts` file. When unit coverage is relevant, name both the owning tests and the source files whose coverage those tests must prove. Prefer per-`src` coverage gates; see [testing](../../../docs/testing.md).
 
 Do not use `--passWithNoTests`, lower coverage thresholds, or narrow coverage includes merely to hide an uncovered affected file.
 

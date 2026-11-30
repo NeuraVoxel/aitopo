@@ -8,7 +8,9 @@ Requiring contributors to `pnpm add -D ../ai-eng-kit` without committing the cha
 
 ## Decision
 
-Commit `@neuravoxel/ai-eng` as a `devDependency` pinned to a `github:NeuraVoxel/ai-eng-kit#<sha>` (or equivalent git) specifier. CI installs from that lockfile after configuring git auth with `AI_ENG_KIT_TOKEN`; it no longer checks out a sibling kit tree or runs a transient `pnpm add`.
+This decision is **superseded** for current installs by [adlc-coding adoption](./2026-11-30-adlc-coding-adoption.md): `@neuravoxel/ai-eng` is not a dependency; notes/docs gates run as `pnpm run doc-sync` / `check:all`, refreshed from a local adlc-coding checkout via `create -- adopt`.
+
+When ai-eng-kit was still the process kit, the shipped rule was: commit `@neuravoxel/ai-eng` as a `devDependency` pinned to a `github:NeuraVoxel/ai-eng-kit#<sha>` (or equivalent git) specifier, and install from that lockfile (CI authenticated with `AI_ENG_KIT_TOKEN`) rather than a sibling checkout or transient `pnpm add`.
 
 ## Alternatives considered
 
@@ -17,6 +19,5 @@ Commit `@neuravoxel/ai-eng` as a `devDependency` pinned to a `github:NeuraVoxel/
 
 ## Consequences
 
-- `pnpm install` is enough for `pnpm run verify-notes`.
-- Kit upgrades are SHA bumps in `package.json` / lockfile.
-- Actions still need `AI_ENG_KIT_TOKEN` to read the private kit during install.
+- Current authority for process installs is [adlc-coding adoption](./2026-11-30-adlc-coding-adoption.md).
+- No `AI_ENG_KIT_TOKEN` is required for this package's gates.

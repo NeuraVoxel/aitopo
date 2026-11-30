@@ -18,11 +18,13 @@ function pair(
   label: string,
   edgeStyle: GraphEdge['style'],
   extra?: Partial<GraphEdge>,
+  opts?: { readonly level?: boolean },
 ): { nodes: GraphNode[]; edge: GraphEdge } {
   const x0 = 40 + col * COL_W
   const y0 = 40 + row * ROW_H
   const fromId = `${id}-a`
   const toId = `${id}-b`
+  const toY = opts?.level === true || row % 2 === 0 ? y0 : y0 + 28
   return {
     nodes: [
       {
@@ -39,7 +41,7 @@ function pair(
         type: 'agent',
         label: 'B',
         x: x0 + 120,
-        y: y0 + (row % 2 === 0 ? 0 : 28),
+        y: toY,
         w: NODE_W,
         h: NODE_H,
       },
@@ -103,11 +105,17 @@ const ringPair = pair('ringArc', 0, 4, 'arc (ring)', {
   arcRadius: 70,
   arcClockwise: true,
 })
-// Place ring nodes on a circle-ish layout
-ringPair.nodes[0]!.x = ringCenter.x - 60
-ringPair.nodes[0]!.y = ringCenter.y - 50
-ringPair.nodes[1]!.x = ringCenter.x + 40
-ringPair.nodes[1]!.y = ringCenter.y - 10
+// Place ring nodes on a circle-ish layout (rebuild — GraphNode fields are readonly).
+ringPair.nodes[0] = {
+  ...ringPair.nodes[0]!,
+  x: ringCenter.x - 60,
+  y: ringCenter.y - 50,
+}
+ringPair.nodes[1] = {
+  ...ringPair.nodes[1]!,
+  x: ringCenter.x + 40,
+  y: ringCenter.y - 10,
+}
 
 const shapePair = pair(
   'shape',
@@ -150,9 +158,8 @@ const dualLabelDefault = pair(
     label2At: 0.5,
   },
   { label2: 'label2' },
+  { level: true },
 )
-// Keep chord horizontal so pathLeft/pathRight read as below/above.
-dualLabelDefault.nodes[1]!.y = dualLabelDefault.nodes[0]!.y
 
 /** Explicit opposite sides + gap / text chrome (primary above, secondary below). */
 const dualLabelStyled = pair(
@@ -172,8 +179,8 @@ const dualLabelStyled = pair(
     label2: { color: '#64748b', fontSize: 10 },
   },
   { label2: 'secondary' },
+  { level: true },
 )
-dualLabelStyled.nodes[1]!.y = dualLabelStyled.nodes[0]!.y
 
 const arrowShapes = (['standard', 'delta', 'diamond', 'short', 'slant'] as const).map(
   (shape, i) =>

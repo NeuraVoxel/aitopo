@@ -2,6 +2,19 @@
 
 Notable changes to this repository are listed here by released semver. The version authority is root `package.json`; each released cut also carries an annotated git tag `v<version>`. Development accumulates under `## Unreleased`; a cut renames that heading (see [docs/release.md](docs/release.md)).
 
+## Unreleased
+
+## [0.2.0] — 2026-11-30
+
+### Added
+
+- `GraphEdgeStyle.label2Side` / `label2Gap` with opposite-side defaults (`pathLeft` / `pathRight`), plus Edge `label`/`label2` `offsetY`; Elements Edge demo shows default and styled dual labels.
+
+### Changed
+
+- Process tooling drops the deleted `ai-eng` CLI: notes/docs gates are `pnpm run doc-sync` / `check:all` (adlc-coding). Root `AGENTS.md`, architecture/testing docs, and workflow skills point at those scripts; leftover `kit-*` skills, `ai-eng.yml`, and kit install/testing-policy docs are removed.
+- Historical unpaired English docs/notes gain `.zh.md` stubs so `doc-sync` pairing can pass; two out-of-repo harness links in dated design docs are unwrapped to plain text.
+
 ## [1.1.0] — 2026-09-21
 
 ### Added

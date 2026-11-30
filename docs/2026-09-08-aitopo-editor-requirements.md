@@ -2,7 +2,7 @@
 
 **Status:** accepted (2026-09-09); Editor milestone implemented (engine + demo)
 **Package:** `@neuravoxel/aitopo`
-**Consumer:** [`plugins/agent-orchestrator`](../../../plugins/agent-orchestrator/docs/2026-09-08-agent-orchestrator-design.md)
+**Consumer:** deepseek-harness `plugins/agent-orchestrator` (design note lives in that repository)
 **Base design:** [2026-09-07-aitopo-design.md](./2026-09-07-aitopo-design.md)
 **Implementation plan:** [2026-09-09-aitopo-editor-implementation-plan.md](./2026-09-09-aitopo-editor-implementation-plan.md)
 

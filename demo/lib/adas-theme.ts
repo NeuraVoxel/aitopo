@@ -66,7 +66,7 @@ export function setAdasTheme(id: AdasThemeId): void {
   currentTheme = id
 }
 
-function pick<T>(nuboard: T, foxglove: T, rviz: T): T {
+function pick<A, B, C>(nuboard: A, foxglove: B, rviz: C): A | B | C {
   if (currentTheme === 'foxglove') return foxglove
   if (currentTheme === 'rviz') return rviz
   return nuboard

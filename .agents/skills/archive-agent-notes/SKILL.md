@@ -1,6 +1,6 @@
 ---
 name: archive-agent-notes
-description: Use when adding, auditing, pruning, archiving, restoring, or reviewing Agent Notes in any repository initialized with @neuravoxel/ai-eng; checks every new note for superseded active records, classifies implemented notes by future decision value, deletes rejected notes that no longer prevent a tempting fallacy, and applies the frozen archived/{class} rules.
+description: Use when adding, auditing, pruning, archiving, restoring, or reviewing Agent Notes; checks every new note for superseded active records, classifies implemented notes by future decision value, deletes rejected notes that no longer prevent a tempting fallacy, and applies the frozen archived/{class} rules.
 ---
 
 # Archive Agent Notes
@@ -32,12 +32,12 @@ Do not archive toward a quota. Inspect every note in scope, classify analogous g
 1. Move the note from `implemented/<class>/` to `archived/<class>/`; `implemented` is deliberately absent from the archive path.
 2. Make no body edits. Insert only `Archived: YYYY-MM-DD` immediately below `Status: implemented`, using the archival date.
 3. Search for inbound links from active prose. Redirect them to current authority, retarget them to the archived path only when the historical snapshot is intentionally cited, or delete them. Never verify or repair links out of the archived note.
-4. Run `ai-eng verify-notes` on `.agents/notes` to confirm the active tree still passes format and structure rules.
+4. Run `pnpm run doc-sync` to confirm the active tree still passes format and structure rules.
 
 After the note is sealed, never edit, move, reformat, or delete it. Archived notes remain valid inbound-link targets but are historical snapshots, not authority for current behavior. MVP does not ship a freeze-manifest gate; keep the freeze as a process rule.
 
 ## Validate and report
 
-Run `ai-eng verify-notes` and `git diff --check`; select any additional evidence through [pre-push-checks](../pre-push-checks/SKILL.md).
+Run `pnpm run doc-sync` and `git diff --check`; select any additional evidence through [pre-push-checks](../pre-push-checks/SKILL.md).
 
 Report active implemented notes kept, implemented notes archived, rejected notes kept/deleted, proposed notes rejected if any, and every genuinely borderline case with its word count and chosen outcome. Do not claim archived outbound links are valid.

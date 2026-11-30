@@ -1,6 +1,6 @@
 ---
 name: prose-standard
-description: Use when writing, reviewing, restoring, trimming, or auditing prose in any repository initialized with @neuravoxel/ai-eng, including deciding where documentation or comments are required across Markdown, JSDoc, code and test comments, prompts, descriptions, diagnostics, and CLI or UI strings.
+description: Use when writing, reviewing, restoring, trimming, or auditing prose, including deciding where documentation or comments are required across Markdown, JSDoc, code and test comments, prompts, descriptions, diagnostics, and CLI or UI strings.
 ---
 
 # Prose Standard
@@ -51,7 +51,7 @@ This is not a one-way shortening pass. Add or restore prose when code, types, an
 - **Tests:** explain only non-obvious test design—why a fixture, assertion, platform accommodation, real entry path, or indirect observation is necessary. Delete walkthroughs and inventories.
 - **Cookbooks:** include prerequisites, required actions, the real entry path, observable verification, and concise warnings.
 - **READMEs:** include the consumer contract: configuration, semantics, failures, limitations, and extension points. Keep durable gaps and maintainer traps, not ordinary cleanup inventories.
-- **`docs/` (ai-eng consumers):** human- or package-consumer guidance only (for example testing policy and stable current-behavior references). Do not place brainstorming specs, wave execution checklists, or migration plans under `docs/` when the repo has an Agent Note tree; those belong in `.agents/notes/` (see notes README “Design drafts and checklists”).
+- **`docs/`:** human- or package-consumer guidance only (for example testing strategy and stable current-behavior references). Do not place brainstorming specs, wave execution checklists, or migration plans under `docs/` when the repo has an Agent Note tree; those belong in `.agents/notes/` (see notes README “Design drafts and checklists”).
 - **Agent Notes:** retain unique rationale, mechanisms, alternatives, consequences, shipped verification evidence, and named coverage gaps. Implemented Agent Notes state shipped reality in the present tense; remove planning checklists, not evidence of what pins the decision.
 - **Postmortems:** retain the incident sequence, evidence, causal chain, impact, and prevention. Remove repeated persuasion or implementation detail that does not establish causality.
 - **Skills and agent instructions:** state behavioral guardrails and explicit scope limitations such as “guidance, not a script/checklist.” Keep the workflow concise and link its source of truth.
@@ -68,7 +68,7 @@ Preserve searchable mechanism names and meaningful modal, temporal, or negative 
 3. Inspect the requested scope, not only the largest files. Use searches and word counts to find candidates, then judge passages semantically.
 4. Classify each candidate as keep, add, trim, restore, restructure, or defer. Apply clear changes only when the task authorizes edits; do not manufacture edits to satisfy a deletion target.
 5. Update the owner before derivative artifacts. Re-check analogous passages after learning a new rule.
-6. Run the narrow relevant checks, `ai-eng verify-notes` when Agent Notes change, `git diff --check`, and behavior tests for visible strings.
+6. Run the narrow relevant checks, `pnpm run doc-sync` when Agent Notes change, `git diff --check`, and behavior tests for visible strings.
 7. Report the inspected scope, clear changes, deliberate keeps, deferred cases, and checks actually run.
 
 ## Borderline decisions

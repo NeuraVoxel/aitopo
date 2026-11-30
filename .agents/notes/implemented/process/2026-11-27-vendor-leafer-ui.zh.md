@@ -8,7 +8,7 @@ Canvas / 无限画布 UI 模式（场景图、编辑工具、稠密绘制）在 
 
 ## Decision
 
-在 `vendor/leafer-ui` 增加浅克隆 submodule → https://github.com/leaferjs/leafer-ui.git（`.gitmodules` 设 `shallow = true`）。仅作设计参考：画布 UI / 性能思路，不是 workspace 包。`src/` 与 `demo/` 不得 import，也不得把 Leafer 公开 API 名抄进引擎。登记于 [vendor/README.md](../../../vendor/README.md) 与 [AGENTS.md](../../../AGENTS.md)。与 [vendor 产品级参考](2026-11-20-vendor-product-references.md)（产品 UX）及本地 twaver（引擎绘制/交互权威）互补。
+在 `vendor/leafer-ui` 增加浅克隆 submodule → https://github.com/leaferjs/leafer-ui.git（`.gitmodules` 设 `shallow = true`）。仅作设计参考：画布 UI / 性能思路，不是 workspace 包。`src/` 与 `demo/` 不得 import，也不得把 Leafer 公开 API 名抄进引擎。登记于 [vendor/README.md](../../../../vendor/README.md) 与 [AGENTS.md](../../../../AGENTS.md)。与 [vendor 产品级参考](2026-11-20-vendor-product-references.md)（产品 UX）及本地 twaver（引擎绘制/交互权威）互补。
 
 ## Alternatives considered
 
@@ -24,4 +24,4 @@ Canvas / 无限画布 UI 模式（场景图、编辑工具、稠密绘制）在 
 ## Testing
 
 - `git submodule status` 列出 `vendor/leafer-ui`。
-- `pnpm run verify-notes`。
+- `pnpm run doc-sync`。

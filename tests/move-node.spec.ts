@@ -132,7 +132,6 @@ function createHost(options: {
     drawShapeNode: vi.fn(),
       drawNode: vi.fn(),
       endFrame: vi.fn(),
-      drawSelectionOverlay: vi.fn(),
       drawHoverOverlay: vi.fn(),
       drawMarquee: vi.fn(),
       drawEdgeRubberBand: vi.fn(),

@@ -32,7 +32,7 @@ Humans and models share a versioned **Document / Patch / Events** protocol. Inte
 
 Peer repository (`NeuraVoxel/aitopo`, private). deepseek-harness consumes this engine via git submodule (then npm). Engine + React demo ship Editor interactions (move, drop, marquee, optional undo). Session UI adapters (`agent-observe`) stay in deepseek-harness.
 
-Agent workflow uses `@neuravoxel/ai-eng` as a committed `devDependency` (`github:NeuraVoxel/ai-eng-kit#…`; see [AGENTS.md](AGENTS.md)). After `pnpm install`, run `pnpm run verify-notes`. Bump the kit commit when upgrading process gates. CI needs repository secret `AI_ENG_KIT_TOKEN` (read access to the private kit) so `pnpm install` can fetch that GitHub dependency.
+Agent workflow follows the adlc-coding rule set ([AGENTS.md](AGENTS.md)): `pnpm run doc-sync` for notes/docs gates, `pnpm run check:all` for the full CI aggregate. Refresh process scaffolding from a local `adlc-coding` checkout (`pnpm run create -- adopt <aitopo> --only …`) when the kit advances.
 
 ## Commands
 
@@ -40,9 +40,11 @@ Agent workflow uses `@neuravoxel/ai-eng` as a committed `devDependency` (`github
 pnpm install
 pnpm test
 pnpm run typecheck
+pnpm run lint
 pnpm run build
 pnpm run demo
-pnpm run verify-notes
+pnpm run doc-sync
+pnpm run check:all
 pnpm run bundle:iife                 # dist/aitopo.iife.js (full public API, global Aitopo)
 pnpm run bundle:topo-diagram-skill   # skill-slim IIFE under .agents/skills/topo-diagram/assets/
 ```

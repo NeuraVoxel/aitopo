@@ -1,50 +1,45 @@
-# 架构
+# Architecture
 
-中文 | [English](architecture.md)
+[English](architecture.md) | 中文
 
-adlc-coding 是 adlc-coding 系列中面向 AI 工作范式与工作流的 kit：一套语言无关、不携带应用代码的规则体系。本文是改动 `packages/`、`scripts/`、`docs/`、`.agents/` 前的必读地图；决策理由在 [Agent Notes](../.agents/notes/README.md)，逐步操作指南不在本文。
+`@neuravoxel/aitopo` 是画布拓扑引擎。Agent 工作流与文档门禁遵循 adlc-coding 规则集（`run-gates`、lefthook、Agent Notes、`adlc-*` 技能）。改动 `scripts/`、`docs/` 或 `.agents/` 流程面之前先读本文；引擎设计见 `docs/` 下带日期的文档与 [Agent Notes](../.agents/notes/README.md)。
 
-## 组成
+## Composition
 
-| 目录 | 职责 |
+| Directory | Responsibility |
 |---|---|
-| `packages/create-adlc-coding/` | 安装器：从本 checkout 脚手架新项目，或把规则组件采纳进既有项目；checkout 即模板 |
-| `scripts/` | `run-gates.ts` 门禁编排与 verify 脚本；语言无关的基础设施，不 import 业务代码 |
-| `docs/` | 架构地图（本文）、[测试策略](testing.zh.md)与[发版合同](release.zh.md) |
-| `.agents/` | 决策记录（`notes/`）、灵感 inbox 与学习复盘、以及 `adlc-*` 工作流技能 |
+| `src/` | 引擎：协议、场景、视图、渲染、交互 |
+| `demo/` | React 展示壳（不属于已发布引擎 API） |
+| `tests/` | 协议与 UI 的行为规格 |
+| `scripts/` | `run-gates.ts` 编排器与 verify 脚本；不导入引擎业务代码的流程基础设施 |
+| `docs/` | 本架构图、[测试策略](testing.md)、[发版合同](release.md)，以及产品设计文档 |
+| `.agents/` | 决策记录（`notes/`）、灵感 inbox 与学习复盘、调研归档，以及工作流技能（`adlc-*` 与 `topo-diagram` 等产品技能） |
 
-## 语言策略
+## Language policy
 
 面向人的合同以英文为主档，同一变更内更新 `.zh.md` 中文对照：`README.md`、`docs/*.md`、`.agents/notes/**/*.md`，以及 inbox 与 learning 的 README。`AGENTS.md` 与 `.agents/skills/*/SKILL.md` 保持纯英文——面向 agent，以约束模型上下文。inbox spark、`QUEUE.md`、学习笔记与 `ChangeLog.md` 有意保持单语，在配对门禁之外。`pnpm run doc-sync` 拒绝缺失、孤儿或结构漂移的对照文件。
 
-## typecheck 范围
+## Typechecking scope
 
-本 kit 不携带应用代码，因此只有一个覆盖工具链的 TypeScript 编译程序：`tsconfig.tools.json` —— `scripts/`、`vitest.config.ts`、安装器包；共享的严格度选项在 `tsconfig.base.json`。没有跨包边界，因此不存在按 face 覆写的 `module`/`moduleResolution`/`lib`，也没有 `paths` 映射。不存在根级 solution 编译；采纳这套规则的栈拥有自己的 typecheck 程序与泳道。
+应用类型检查由本包负责：`pnpm run typecheck` 对 `tsconfig.json`（引擎）与 `demo/tsconfig.json`（展示）跑 `tsc`。`scripts/` 下的门禁脚本经 `tsx` 直接执行，不另做发布构建。
 
-## 门禁体系
+## Gate system
 
-`pnpm run check:ci` 即 `scripts/run-gates.ts ci-primary`。runner 只做聚合图调度（spawn 命令、`needs` 依赖、有界并行、按阶段 fail-fast），不解析任何工具链——加一条泳道是加 Gate 定义，不是改 runner。当前图：
+`pnpm run check:ci` 即 `scripts/run-gates.ts ci-primary`。运行器只调度聚合图（spawn 命令、`needs` 依赖、有界并行、按阶段 fail-fast），从不解析工具链——加泳道只需加 Gate 定义，不必改运行器本体。当前图：
 
 - `ci-primary`：lint、typecheck、test —— 单一并行阶段。
 - `doc-sync`：双语文档配对、Agent Note 分类、Agent Note 格式、归档冻结完整性、文档引用完整性 —— 单一并行阶段。
-- `check-all`：以上两者；CI 跑的就是它。
+- `check-all`：以上两者；即 CI 所跑内容。
 
-引用完整性只覆盖配对语料（`pairedDirs` 加 `pairedRootFiles`，直接从 pairing 门禁导入）中的仓库内相对 Markdown 链接；外链、协议相对目标、纯锚点，以及写在行内代码或围栏代码块里的路径都在范围之外。面向 agent 的指令层改由安装器的组件依赖检查，因为它的指涉物属于打包属性。
+引用完整性覆盖配对语料中的仓库相对 Markdown 链接（`pairedDirs` 与 `pairedRootFiles`，自配对门禁导入）；外部 URL、协议相对目标、纯锚点，以及写在 code span 或围栏块内的路径不在范围内。
 
 扩展点：
 
-- **新 verify 门禁**：`scripts/verify-<invariant>.ts` + 配套 spec（证明拒绝一个非法用例），挂进 `gatesForMode`。
-- **新泳道**（如 `ci-web`、`ci-python`）：扩展 `Mode` 联合与 `gatesForMode`；runner 本体不变。
-- **UI 文案门禁**：引入 locale 字典时，配套 verify 门禁拒绝组件内硬编码文案。
-- **端到端**：`ci-e2e` 泳道，独立于单测泳道，无凭据自跳过；它属于拥有被测进程的那个仓库。
+- **新 verify 门禁**：`scripts/verify-<invariant>.ts`，附带证明其拒绝一个无效用例的规格，再挂入 `gatesForMode`。
+- **新泳道**（例如 `ci-web`）：扩展 `Mode` 联合与 `gatesForMode`；运行器本体不变。
 
-Git 钩子分工：pre-commit 只做暂存文件的快速检查（lint --fix、行尾空白），pre-push 只跑 typecheck，CI 拥有穷举矩阵。本地检查点保持快速，是钩子不被绕过的代价。
+Git hook 归属：pre-commit 只跑快速 staged 检查（lint --fix、尾随空白），pre-push 只跑 typecheck，穷举矩阵归 CI。快速本地检查点是钩子能留住的代价。
 
-## 语言无关的采纳
+## Rule-set provenance
 
-本 kit 不携带跨语言契约包。两个栈之间只共享两种产物：
-
-1. **schema** —— 各语言的类型由它生成；禁止手写另一个栈的类型副本；生成物新鲜度由 gen/verify 成对门禁守护。
-2. **提交在 git 里的 fixtures** —— 双端离线回放，这是每条泳道可独立验证的保障。
-
-采纳这套规则的栈保留自己的仓库、根目录与泳道，并在出现任何跨栈产物之前先跑绿；活进程集成验证只存在于采纳方自己的 e2e 泳道。安装器设计见 `packages/create-adlc-coding/` 及其自带 README。
+流程脚手架（门禁、笔记格式、`adlc-*` 技能、lefthook）从本地 **adlc-coding** kit checkout 经 `create -- adopt` 刷新，不再依赖已删除的 `ai-eng` / `@neuravoxel/ai-eng` 包。产品 Design reference 规则留在本仓 [AGENTS.md](../AGENTS.md)。

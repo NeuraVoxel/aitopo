@@ -51,7 +51,7 @@ Abstract `Attachment` is shared. Edge-specific subclasses live under `src/ui/att
 - `tests/edge-attachments.spec.ts` — dual bounds, label/label2/alarm ops, arrow defaults, alpha, style merge vs ignored `data`, hover/always tooltip.
 - `tests/edge-label-side.spec.ts` — `labelSide` / `label2Side` pathLeft / pathRight / aboveOrRight, opposite defaults, independent gap / offsetY.
 - Fixture `fixtures/editor.json` uses `label` + `style` on edges.
-- Package: `pnpm test`, `pnpm run typecheck`, `pnpm run verify-notes`.
+- Package: `pnpm test`, `pnpm run typecheck`, `pnpm run doc-sync`.
 
 ## Deferred
 

@@ -3,7 +3,7 @@ name: topo-diagram
 description: Create architecture and structure diagrams with Group collapse, cross-boundary link remapping, and SubNetwork drill-down via a vendored aitopo Canvas engine; fall back to SVG/HTML for statistical or geometric chart types. Use when the user wants topology-aware diagrams, penetration across groups, interactive browse/edit pages, or diagram-design-like coverage backed by GraphDocument.
 metadata:
   version: "0.1.0"
-  aitopo: "0.1.0"
+  aitopo: "0.2.0"
 ---
 
 # Topo Diagram

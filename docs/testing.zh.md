@@ -1,28 +1,29 @@
-# 测试策略
+# Testing strategy
 
-中文 | [English](testing.md)
+[English](testing.md) | 中文
 
-证据匹配变更面：跑能证明本次变更回归的最窄检查；不默认全量；不重复已通过的检查。CI 拥有穷举矩阵。
+证据匹配变更面：只跑会暴露本次回归的最窄检查；从不默认跑全仓套件；已通过的检查不重复。穷举矩阵归 CI（`pnpm run check:all`）。
 
-## 变更面 → 证据
+## Change surface → evidence
 
-| 变更面 | 证据 |
+| Surface | Evidence |
 |---|---|
-| `scripts/**` | 对应的 `scripts/*.spec.ts`（每条 verify 门禁各自持有）+ `pnpm run check:all` |
-| `packages/create-adlc-coding/**` | `tests/lib.spec.ts` + 真实脚手架/采纳冒烟（见下） |
+| `src/**`、`tests/**` | 对应的 `tests/*.spec.ts`（或聚焦 vitest 路径）；类型变动时加 `pnpm run typecheck` |
+| `demo/**` | 目录合同变动时跑 demo/registry 规格；否则手动 `pnpm run demo` |
+| `scripts/**` | 对应的 `scripts/*.spec.ts`（每个 verify 门禁各有一份）；门禁图变动时加 `pnpm run doc-sync` 或 `check:all` |
+| `.agents/notes/**` | `pnpm run doc-sync` |
 | `.agents/{inbox,learning,skills}/**`、`ChangeLog.md`、`docs/release.md` | `pnpm run doc-sync`（配对合同）+ 评审；spark、排队行与学习笔记是不设门禁的用户内容 |
 | `docs/**`、`README*` | `pnpm run doc-sync`（双语文档配对） |
 
-## 聚焦运行
+## Focused runs
 
 ```sh
-pnpm exec vitest run scripts/verify-doc-pairing.spec.ts
-pnpm exec vitest run packages/create-adlc-coding/tests/lib.spec.ts
+pnpm exec vitest run tests/edge-label-side.spec.ts
+pnpm exec vitest run scripts/verify-agent-note-format.spec.ts
 pnpm run doc-sync
+pnpm run check:ci
 ```
 
-安装器变更需要真实冒烟：脚手架到临时目录并在其中跑门禁——脚手架产出的那棵树就是产品：拷贝跟不上的链接、或被拷贝改写的测试夹具，只在那里暴露，别处发现不了。
+## Evolution order
 
-## 演进顺序
-
-覆盖率门禁暂未启用；先引入全局阈值，风险集中后再 per-file 收紧。单测证据由门禁脚本与安装器承载；采纳这套规则的栈自行添加泳道，包括一条无凭据自跳过的真实 `ci-e2e` 泳道。测试描述行为而非实现：重构不动测试，行为变更连同测试一起改。
+覆盖率门禁尚未启用；先设全局阈值，再按风险收紧到文件级。测试描述行为而非实现：重构不改测试；行为变更与测试同迁。

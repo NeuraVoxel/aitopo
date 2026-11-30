@@ -15,7 +15,7 @@
 ### Chunk 0 — Hazards (read first)
 
 1. `pnpm-workspace.yaml` already includes `vendor/*`, so `vendor/aitopo` is a workspace member once `package.json` exists.
-2. Pre-commit `scripts/check-vendor-manifest.sh` requires staging `vendor/README.md` whenever `vendor/*/src/**` changes. Add a **First-party libraries** section for aitopo (not an upstream Cordis pin). Do not follow [adding-a-vendored-package](../../../docs/cookbook/adding-a-vendored-package.md) as if this were a Cordis rescope.
+2. Pre-commit `scripts/check-vendor-manifest.sh` requires staging `vendor/README.md` whenever `vendor/*/src/**` changes. Add a **First-party libraries** section for aitopo (not an upstream Cordis pin). Do not follow the harness cookbook “adding-a-vendored-package” as if this were a Cordis rescope.
 3. Register `tsconfig.base.json` `paths` + a host project reference so source-plane imports resolve.
 4. Stale tree: `vendor/aitopo/lib/` exists without `src/` / `package.json` and exports old `@neuravoxel-ai` / Topo* APIs. **Delete `lib/` and `node_modules/` in Task 1.0** before scaffolding; do not evolve the orphan declarations.
 5. Ban-list for public names: `DataBox`, `ElementBox`, `ElementUI`, `s()`, `c()`, and other twaver identifiers.
