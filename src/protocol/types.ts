@@ -399,6 +399,34 @@ export interface GraphEdgeStyle {
    * Omitted → engine default `8`. Independent of {@link labelGap}.
    */
   readonly label2Gap?: number
+  /**
+   * Primary label follows path tangent at {@link labelAt}.
+   * Omitted → `false` (axis-aligned).
+   */
+  readonly labelRotatable?: boolean
+  /**
+   * Secondary label follows path tangent at {@link label2At}.
+   * Omitted → `false`. Independent of {@link labelRotatable}.
+   */
+  readonly label2Rotatable?: boolean
+  /**
+   * Extra primary label degrees (world, clockwise-positive like Node `angle`).
+   * Added after tangent / keep-upright. Omitted → `0`.
+   */
+  readonly labelAngle?: number
+  /**
+   * Extra secondary label degrees. Omitted → `0`. Independent of {@link labelAngle}.
+   */
+  readonly label2Angle?: number
+  /**
+   * When tangent-driven, add 180° if text would read upside-down.
+   * Omitted → `true`. Only applies when {@link labelRotatable} is true.
+   */
+  readonly labelKeepUpright?: boolean
+  /**
+   * Keep-upright for secondary. Omitted → `true`. Independent of {@link labelKeepUpright}.
+   */
+  readonly label2KeepUpright?: boolean
   readonly label?: GraphTextStyle
   readonly label2?: GraphTextStyle
   readonly tooltip?: GraphTextStyle

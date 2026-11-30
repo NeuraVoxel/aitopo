@@ -182,6 +182,24 @@ const dualLabelStyled = pair(
   { level: true },
 )
 
+/** Path-tangent primary + fixed-angle secondary (opt-in rotation). */
+const dualLabelRotated = pair(
+  'dualRot',
+  3,
+  5,
+  'along',
+  {
+    route: 'straight',
+    labelAt: 0.5,
+    label2At: 0.5,
+    labelRotatable: true,
+    label2Angle: -12,
+    label: { color: '#0f172a', fontSize: 11, fontWeight: 'bold' },
+    label2: { color: '#64748b', fontSize: 10 },
+  },
+  { label2: 'tilt' },
+)
+
 const arrowShapes = (['standard', 'delta', 'diamond', 'short', 'slant'] as const).map(
   (shape, i) =>
     pair(`arr-${shape}`, i, 6, `arrow:${shape}`, {
@@ -316,6 +334,7 @@ const allPairs = [
   cornerNone,
   dualLabelDefault,
   dualLabelStyled,
+  dualLabelRotated,
   ...arrowShapes,
   flowPair,
 ]
@@ -360,6 +379,6 @@ export const edgeSample: DemoSample = {
   title: 'Edge',
   group: 'elements',
   description:
-    'All style.route values + corner / arrow.shape / looped / flow / bundle / shape / dual label·label2 sides; Group member·penetrate·group-endpoint (dblclick fold).',
+    'All style.route values + corner / arrow.shape / looped / flow / bundle / shape / dual label·label2 sides·rotation; Group member·penetrate·group-endpoint (dblclick fold).',
   document: edgeDocument,
 }

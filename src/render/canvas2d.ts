@@ -820,11 +820,18 @@ function paintAttachmentOps(
         ctx.font = `${weight}${op.fontSize}px sans-serif`
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
-        ctx.fillText(
-          op.text,
-          op.bounds.x + op.bounds.width / 2,
-          op.bounds.y + op.bounds.height / 2,
-        )
+        const cx = op.bounds.x + op.bounds.width / 2
+        const cy = op.bounds.y + op.bounds.height / 2
+        const angle = op.angle ?? 0
+        if (angle !== 0) {
+          ctx.save()
+          ctx.translate(cx, cy)
+          ctx.rotate((angle * Math.PI) / 180)
+          ctx.fillText(op.text, 0, 0)
+          ctx.restore()
+        } else {
+          ctx.fillText(op.text, cx, cy)
+        }
         ctx.textAlign = 'start'
         break
       }

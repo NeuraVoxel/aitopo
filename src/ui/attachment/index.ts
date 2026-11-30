@@ -16,7 +16,11 @@ export {
 } from './attachment.ts'
 export { AlarmAttachment } from './alarm-attachment.ts'
 export { EdgeAlarmAttachment } from './edge-alarm-attachment.ts'
-export { EdgeLabelAttachment, EdgeLabel2Attachment } from './edge-label-attachment.ts'
+export {
+  EdgeLabelAttachment,
+  EdgeLabel2Attachment,
+  resolveEdgeLabelAngle,
+} from './edge-label-attachment.ts'
 export { EdgeTooltipAttachment } from './edge-tooltip-attachment.ts'
 export { IconsAttachment } from './icons-attachment.ts'
 export { getIcon, registerIcon, type IconDefinition } from './icon-registry.ts'

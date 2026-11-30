@@ -4,6 +4,10 @@ Notable changes to this repository are listed here by released semver. The versi
 
 ## Unreleased
 
+### Added
+
+- Opt-in `GraphEdge` label rotation: `labelRotatable` / `label2Rotatable`, `labelAngle` / `label2Angle`, `labelKeepUpright` / `label2KeepUpright` (defaults `false` / `0` / `true`); paint, union AABB, and OBB hit; Elements Edge demo row.
+
 ## [0.2.0] — 2026-11-30
 
 ### Added

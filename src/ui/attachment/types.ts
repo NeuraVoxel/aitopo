@@ -19,6 +19,11 @@ export type AttachmentPaintOp =
     readonly fontSize: number
     /** Canvas font weight; omitted → `normal`. */
     readonly fontWeight?: 'normal' | 'bold'
+    /**
+     * World degrees about bounds center (clockwise-positive).
+     * Omitted or `0` → axis-aligned paint.
+     */
+    readonly angle?: number
   }
   | {
     readonly kind: 'icons'

@@ -111,7 +111,7 @@ Pass `defaultInteractions: false` to attach only the listed modules (tests / cus
 
 - `GraphNode.locked?: boolean` — move and membership edits skip locked nodes (selection still allowed)
 - `GraphEdge.waypoints?: { x, y }[]` — intermediate bend points; absent or `[]` = auto orthogonal route
-- `GraphEdge.label?` / `label2?` / `tooltip?` / `style?: GraphEdgeStyle` — path attachments + stroke/alpha/arrows (not `data.*` paint keys); `labelSide`/`label2Side` and `labelGap`/`label2Gap` are independent (defaults `pathLeft` / `pathRight`)
+- `GraphEdge.label?` / `label2?` / `tooltip?` / `style?: GraphEdgeStyle` — path attachments + stroke/alpha/arrows (not `data.*` paint keys); `labelSide`/`label2Side` and `labelGap`/`label2Gap` are independent (defaults `pathLeft` / `pathRight`); opt-in `labelRotatable` / `labelAngle` / `labelKeepUpright` (and `label2*` twins; rotatable default `false`)
 - `GraphGroup.label2?` / `tooltip?` / `alarms?` / `icon?` / `expanded?` (default collapsed → 50×50 node + `group` icon) / `style?: GraphGroupStyle` — open with `expanded: true` or double-click; `w`/`h` resize collapsed body
 
 ### Drop MIME types
