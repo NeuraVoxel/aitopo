@@ -8,7 +8,7 @@ Authors needed a few world pixels of vertical nudge on node labels (ADAS Sensor 
 
 ## Decision
 
-`GraphTextStyle` gains optional `offsetY` (+Y = down). `LabelAttachment` / `Label2Attachment` apply it after placement (including stacked subtitles). Omitted ≡ `0`. ADAS Sensor ego brand labels use `offsetY: 8`.
+`GraphTextStyle` gains optional `offsetY` (+Y = down). `LabelAttachment` / `Label2Attachment` apply it after placement (including stacked subtitles). `EdgeLabelAttachment` / `EdgeLabel2Attachment` apply the same nudge after path placement ([edge label2 side](./2026-11-30-edge-label2-side.md)). Omitted ≡ `0`. ADAS Sensor ego brand labels use `offsetY: 8`.
 
 ## Alternatives considered
 
@@ -17,5 +17,5 @@ Authors needed a few world pixels of vertical nudge on node labels (ADAS Sensor 
 
 ## Consequences
 
-- Schema / parse accept `style.label.offsetY` (and label2).
+- Schema / parse accept `style.label.offsetY` (and label2) for nodes, groups, and edges.
 - Pixel nudges stay document-authored; no host-side layout hacks for Sensor brands.

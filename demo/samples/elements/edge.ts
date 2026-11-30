@@ -138,6 +138,43 @@ const cornerNone = pair('cornerN', 0, 5, 'corner:none', {
   corner: 'none',
 })
 
+/** Default sides: label pathLeft (below L→R), label2 pathRight (above). */
+const dualLabelDefault = pair(
+  'dualDef',
+  1,
+  5,
+  'label',
+  {
+    route: 'straight',
+    labelAt: 0.5,
+    label2At: 0.5,
+  },
+  { label2: 'label2' },
+)
+// Keep chord horizontal so pathLeft/pathRight read as below/above.
+dualLabelDefault.nodes[1]!.y = dualLabelDefault.nodes[0]!.y
+
+/** Explicit opposite sides + gap / text chrome (primary above, secondary below). */
+const dualLabelStyled = pair(
+  'dualStyled',
+  2,
+  5,
+  'primary',
+  {
+    route: 'straight',
+    labelAt: 0.5,
+    label2At: 0.5,
+    labelSide: 'pathRight',
+    label2Side: 'pathLeft',
+    labelGap: 10,
+    label2Gap: 14,
+    label: { color: '#0f172a', fontSize: 12, fontWeight: 'bold' },
+    label2: { color: '#64748b', fontSize: 10 },
+  },
+  { label2: 'secondary' },
+)
+dualLabelStyled.nodes[1]!.y = dualLabelStyled.nodes[0]!.y
+
 const arrowShapes = (['standard', 'delta', 'diamond', 'short', 'slant'] as const).map(
   (shape, i) =>
     pair(`arr-${shape}`, i, 6, `arrow:${shape}`, {
@@ -270,6 +307,8 @@ const allPairs = [
   cornerRound,
   cornerBevel,
   cornerNone,
+  dualLabelDefault,
+  dualLabelStyled,
   ...arrowShapes,
   flowPair,
 ]
@@ -314,6 +353,6 @@ export const edgeSample: DemoSample = {
   title: 'Edge',
   group: 'elements',
   description:
-    'All style.route values + corner / arrow.shape / looped / flow / bundle / shape; Group member·penetrate·group-endpoint (dblclick fold).',
+    'All style.route values + corner / arrow.shape / looped / flow / bundle / shape / dual label·label2 sides; Group member·penetrate·group-endpoint (dblclick fold).',
   document: edgeDocument,
 }

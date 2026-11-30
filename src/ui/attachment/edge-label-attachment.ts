@@ -7,7 +7,7 @@ import {
   isEdgeAttachmentCtx,
   type AttachmentValidateCtx,
 } from './attachment.ts'
-import { resolveMaxChars, truncateText } from './label-attachment.ts'
+import { applyTextOffsetY, resolveMaxChars, truncateText } from './label-attachment.ts'
 import { estimateTextSize } from './position.ts'
 import { placeAlongPath } from './path.ts'
 import type { AttachmentPaintOp } from './types.ts'
@@ -33,13 +33,16 @@ export class EdgeLabelAttachment extends Attachment {
       resolveMaxChars(style?.label, DEFAULT_EDGE_MAX_CHARS),
     )
     const size = estimateTextSize(this.text, this.fontSize)
-    this.cachedBounds = placeAlongPath(
-      ctx.points,
-      style?.labelAt ?? 0.5,
-      size.width,
-      size.height,
-      style?.labelGap,
-      style?.labelSide ?? 'pathLeft',
+    this.cachedBounds = applyTextOffsetY(
+      placeAlongPath(
+        ctx.points,
+        style?.labelAt ?? 0.5,
+        size.width,
+        size.height,
+        style?.labelGap,
+        style?.labelSide ?? 'pathLeft',
+      ),
+      style?.label?.offsetY,
     )
   }
 
@@ -72,13 +75,16 @@ export class EdgeLabel2Attachment extends Attachment {
       resolveMaxChars(style?.label2, DEFAULT_EDGE_MAX_CHARS),
     )
     const size = estimateTextSize(this.text, this.fontSize)
-    this.cachedBounds = placeAlongPath(
-      ctx.points,
-      style?.label2At ?? 0.15,
-      size.width,
-      size.height,
-      style?.labelGap,
-      style?.labelSide ?? 'pathLeft',
+    this.cachedBounds = applyTextOffsetY(
+      placeAlongPath(
+        ctx.points,
+        style?.label2At ?? 0.15,
+        size.width,
+        size.height,
+        style?.label2Gap,
+        style?.label2Side ?? 'pathRight',
+      ),
+      style?.label2?.offsetY,
     )
   }
 

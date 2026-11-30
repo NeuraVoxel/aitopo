@@ -200,7 +200,7 @@ function nudgeTitleForSubtitle(box: Rect, bodyHeight: number): Rect {
 }
 
 /** Apply optional `GraphTextStyle.offsetY` (+Y = down). */
-function applyTextOffsetY(box: Rect, offsetY: number | undefined): Rect {
+export function applyTextOffsetY(box: Rect, offsetY: number | undefined): Rect {
   if (offsetY === undefined || offsetY === 0 || Number.isNaN(offsetY)) return box
   return { ...box, y: box.y + offsetY }
 }

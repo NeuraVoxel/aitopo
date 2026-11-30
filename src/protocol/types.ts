@@ -247,8 +247,8 @@ export interface GraphEdgeArrowStyle {
 
 /**
  * Offset side for edge path labels (`label` / `label2`).
- * - `pathLeft` (default): left normal along travel direction (demo-stable).
- * - `pathRight`: right normal along travel.
+ * - `pathLeft`: left normal along travel (L→R → below). Primary label default.
+ * - `pathRight`: right normal along travel (L→R → above). Secondary label default.
  * - `aboveOrRight`: screen space — horizontal segment → above; vertical → right.
  */
 export type EdgeLabelSide = 'pathLeft' | 'pathRight' | 'aboveOrRight'
@@ -378,15 +378,27 @@ export interface GraphEdgeStyle {
   /** Default `hover` — overlay only; `always` joins scene + union bounds. */
   readonly tooltipMode?: 'hover' | 'always'
   /**
-   * Label offset relative to the path. Omitted → `pathLeft`.
+   * Primary label offset relative to the path. Omitted → `pathLeft`
+   * (below a left-to-right segment; twaver `label.position` bottom idea).
    * Skill diagrams set `aboveOrRight` (H above / V right).
    */
   readonly labelSide?: EdgeLabelSide
   /**
-   * World px from the stroke to the label box center (normal / aboveOrRight gap).
+   * Secondary label offset relative to the path. Omitted → `pathRight`
+   * (above a left-to-right segment; twaver `label2.position` top idea).
+   * Independent of {@link labelSide}.
+   */
+  readonly label2Side?: EdgeLabelSide
+  /**
+   * World px from the stroke to the primary label box center.
    * Omitted → engine default `8`.
    */
   readonly labelGap?: number
+  /**
+   * World px from the stroke to the secondary label box center.
+   * Omitted → engine default `8`. Independent of {@link labelGap}.
+   */
+  readonly label2Gap?: number
   readonly label?: GraphTextStyle
   readonly label2?: GraphTextStyle
   readonly tooltip?: GraphTextStyle
