@@ -6,7 +6,12 @@ Notable changes to this repository are listed here by released semver. The versi
 
 ### Added
 
+- `EdgeLabelSide` value `belowOrLeft` (screen-space mirror of `aboveOrRight`: H → below / V → left) for `labelSide` / `label2Side`.
 - Opt-in `GraphEdge` label rotation: `labelRotatable` / `label2Rotatable`, `labelAngle` / `label2Angle`, `labelKeepUpright` / `label2KeepUpright` (defaults `false` / `0` / `true`); paint, union AABB, and OBB hit; Elements Edge demo row.
+
+### Fixed
+
+- Orthogonal edges with complementary anchors (`bottom→left` etc.) now honor author corridor `waypoints` instead of forcing a two-segment elbow; collapse remap still drops absolute waypoints and rebuilds via relative elbow.
 
 ## [0.2.0] — 2026-11-30
 

@@ -300,8 +300,9 @@ export class EdgeView {
       const usesBoxRoute = fromEp.kind === 'group'
         || toEp.kind === 'group'
         || remapped
-      const complementary = isComplementaryAnchorPair(edge.fromAnchor, edge.toAnchor)
-      const waypoints = remapped && !complementary ? undefined : edge.waypoints
+      // Collapse remap moves endpoint boxes; absolute author waypoints go stale.
+      // Always drop them on remap so complementaryElbow / auto can rebuild.
+      const waypoints = remapped ? undefined : edge.waypoints
       if (usesBoxRoute) {
         const anchors = edgeAnchorsFromRects(fromBox, toBox, waypoints, hints)
         fromPt = anchors.from
@@ -515,34 +516,6 @@ function offsetPolylineNormal(
 function clampAlpha(value: number | undefined): number {
   if (value === undefined || Number.isNaN(value)) return 1
   return Math.min(1, Math.max(0, value))
-}
-
-function isVerticalAnchor(
-  side: import('../protocol/types.ts').GraphEdge['fromAnchor'],
-): boolean {
-  return side === 'top'
-    || side === 'bottom'
-    || side === 'topLeft'
-    || side === 'topRight'
-    || side === 'bottomLeft'
-    || side === 'bottomRight'
-}
-
-function isHorizontalAnchor(
-  side: import('../protocol/types.ts').GraphEdge['fromAnchor'],
-): boolean {
-  return side === 'left' || side === 'right'
-}
-
-/** True when leave/arrive sides are orthogonal (one V, one H). */
-function isComplementaryAnchorPair(
-  from: import('../protocol/types.ts').GraphEdge['fromAnchor'],
-  to: import('../protocol/types.ts').GraphEdge['toAnchor'],
-): boolean {
-  if (from === undefined || to === undefined) return false
-  if (from === 'radial' || to === 'radial') return false
-  return (isVerticalAnchor(from) && isHorizontalAnchor(to))
-    || (isHorizontalAnchor(from) && isVerticalAnchor(to))
 }
 
 function syncAttachments(

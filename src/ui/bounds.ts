@@ -242,20 +242,21 @@ export function edgeAnchorsFromRects(
       ? 'vertical'
       : 'horizontal'
   // Complementary sides (e.g. bottom→right): one elbow = two segments, not a mid Z.
+  // Author corridor waypoints win when present (multi-bend left/bottom wrap).
+  // Callers that remap onto a collapsed group card should omit waypoints so the
+  // relative elbow stays valid — see EdgeView remapped clearing.
   const elbow = fromSide !== undefined && toSide !== undefined
     ? complementaryElbow(fromPt, toPt, fromSide, toSide)
     : undefined
   let points: Point[]
-  if (elbow !== undefined) {
-    // Prefer relative corner semantics over stale absolute waypoints (esp. after
-    // collapse remap moves the to-box onto a group card).
-    points = elbow
-  } else if (waypoints !== undefined && waypoints.length > 0) {
+  if (waypoints !== undefined && waypoints.length > 0) {
     points = [
       fromPt,
       ...waypoints.map(p => ({ x: p.x, y: p.y })),
       toPt,
     ]
+  } else if (elbow !== undefined) {
+    points = elbow
   } else {
     const mid = orientation === 'vertical'
       ? orthogonalVH(fromPt, toPt)

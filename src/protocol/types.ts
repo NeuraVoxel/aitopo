@@ -250,8 +250,10 @@ export interface GraphEdgeArrowStyle {
  * - `pathLeft`: left normal along travel (L→R → below). Primary label default.
  * - `pathRight`: right normal along travel (L→R → above). Secondary label default.
  * - `aboveOrRight`: screen space — horizontal segment → above; vertical → right.
+ * - `belowOrLeft`: screen space — horizontal segment → below; vertical → left
+ *   (mirror of `aboveOrRight`).
  */
-export type EdgeLabelSide = 'pathLeft' | 'pathRight' | 'aboveOrRight'
+export type EdgeLabelSide = 'pathLeft' | 'pathRight' | 'aboveOrRight' | 'belowOrLeft'
 
 /** Polyline corner treatment (twaver `link.corner` ideas). */
 export type EdgeCorner = 'none' | 'round' | 'bevel'
@@ -380,13 +382,15 @@ export interface GraphEdgeStyle {
   /**
    * Primary label offset relative to the path. Omitted → `pathLeft`
    * (below a left-to-right segment; twaver `label.position` bottom idea).
-   * Skill diagrams set `aboveOrRight` (H above / V right).
+   * Skill diagrams set `aboveOrRight` (H above / V right); pair with
+   * `belowOrLeft` on the other label for screen-space opposition.
    */
   readonly labelSide?: EdgeLabelSide
   /**
    * Secondary label offset relative to the path. Omitted → `pathRight`
    * (above a left-to-right segment; twaver `label2.position` top idea).
-   * Independent of {@link labelSide}.
+   * Independent of {@link labelSide}. Use `belowOrLeft` to mirror
+   * `aboveOrRight` in screen space across orthogonal bends.
    */
   readonly label2Side?: EdgeLabelSide
   /**

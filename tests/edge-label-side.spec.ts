@@ -1,5 +1,5 @@
 /**
- * Edge label offset sides: pathLeft default, aboveOrRight for skill H/V rules.
+ * Edge label offset sides: pathLeft default, aboveOrRight / belowOrLeft for skill H/V rules.
  */
 
 import { describe, expect, it } from 'vitest'
@@ -32,6 +32,25 @@ describe('placeAlongPath labelSide', () => {
     const box = placeAlongPath(vertical, 0.5, 20, 10, 8, 'aboveOrRight')
     expect(box.x + box.width / 2).toBeGreaterThan(50)
     expect(box.y + box.height / 2).toBeCloseTo(100)
+  })
+
+  it('places belowOrLeft below a horizontal segment', () => {
+    const box = placeAlongPath(horizontal, 0.5, 20, 10, 8, 'belowOrLeft')
+    expect(box.y + box.height / 2).toBeGreaterThan(100)
+    expect(box.x + box.width / 2).toBeCloseTo(100)
+  })
+
+  it('places belowOrLeft to the left of a vertical segment', () => {
+    const box = placeAlongPath(vertical, 0.5, 20, 10, 8, 'belowOrLeft')
+    expect(box.x + box.width / 2).toBeLessThan(50)
+    expect(box.y + box.height / 2).toBeCloseTo(100)
+  })
+
+  it('belowOrLeft mirrors aboveOrRight across the stroke', () => {
+    const above = placeAlongPath(horizontal, 0.5, 20, 10, 8, 'aboveOrRight')
+    const below = placeAlongPath(horizontal, 0.5, 20, 10, 8, 'belowOrLeft')
+    const midY = 100
+    expect(above.y + above.height / 2).toBeCloseTo(midY - (below.y + below.height / 2 - midY))
   })
 
   it('pathRight mirrors pathLeft across the stroke', () => {
@@ -99,6 +118,41 @@ describe('EdgeLabelAttachment labelSide', () => {
     // L→R: pathLeft below, pathRight above (twaver label bottom / label2 top).
     expect(label.bounds.y + label.bounds.height / 2).toBeGreaterThan(pathY)
     expect(label2.bounds.y + label2.bounds.height / 2).toBeLessThan(pathY)
+  })
+
+  it('honors aboveOrRight + belowOrLeft as screen-space opposite sides', () => {
+    const scene = new GraphScene()
+    scene.load({
+      version: 1,
+      nodes: [
+        { id: 'a', type: 'agent', label: 'A', x: 0, y: 0, w: 50, h: 50 },
+        { id: 'b', type: 'agent', label: 'B', x: 200, y: 0, w: 50, h: 50 },
+      ],
+      edges: [{
+        id: 'e1',
+        from: 'a',
+        to: 'b',
+        label: 'primary',
+        label2: 'secondary',
+        style: {
+          labelAt: 0.5,
+          label2At: 0.5,
+          labelSide: 'aboveOrRight',
+          label2Side: 'belowOrLeft',
+        },
+      }],
+    })
+    const views = new ViewSet()
+    views.rebuild(scene)
+    views.validateDirty(scene)
+    const paint = views.getEdge('e1')!.toPaintView(false, false)
+    const label = paint.attachments.find(op => op.kind === 'label')
+    const label2 = paint.attachments.find(op => op.kind === 'label2')
+    if (label === undefined || !('bounds' in label)) throw new Error('missing label')
+    if (label2 === undefined || !('bounds' in label2)) throw new Error('missing label2')
+    const pathY = views.getEdge('e1')!.points[0]!.y
+    expect(label.bounds.y + label.bounds.height / 2).toBeLessThan(pathY)
+    expect(label2.bounds.y + label2.bounds.height / 2).toBeGreaterThan(pathY)
   })
 
   it('honors independent label2Side and label2Gap', () => {

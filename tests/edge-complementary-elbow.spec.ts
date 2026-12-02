@@ -61,8 +61,29 @@ describe('edgeAnchorsFromRects complementary hints', () => {
     expect(route.points[1]).toEqual({ x: 140, y: 190 })
   })
 
-  it('ignores stale absolute waypoints when complementary elbows apply', () => {
-    const route = edgeAnchorsFromRects(upper, lower, [{ x: 999, y: 999 }], {
+  it('honors author corridor waypoints for complementary bottom→left wrap', () => {
+    const ota = { x: 500, y: 508, width: 140, height: 52 }
+    const collect = { x: 280, y: 124, width: 140, height: 52 }
+    const route = edgeAnchorsFromRects(
+      ota,
+      collect,
+      [
+        { x: 570, y: 600 },
+        { x: 40, y: 600 },
+        { x: 40, y: 150 },
+      ],
+      { from: 'bottom', to: 'left' },
+    )
+    expect(route.points[0]).toEqual({ x: 570, y: 560 })
+    expect(route.points[route.points.length - 1]).toEqual({ x: 280, y: 150 })
+    // Must wrap under then left — not the short complementary elbow up the right.
+    expect(route.points.some(p => p.y >= 600)).toBe(true)
+    expect(route.points.some(p => p.x <= 40)).toBe(true)
+    expect(segmentCount(route.points)).toBeGreaterThan(2)
+  })
+
+  it('falls back to complementary elbow when corridor waypoints are omitted', () => {
+    const route = edgeAnchorsFromRects(upper, lower, undefined, {
       from: 'bottom',
       to: 'right',
     })

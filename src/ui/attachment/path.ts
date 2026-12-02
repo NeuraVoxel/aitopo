@@ -101,11 +101,19 @@ function offsetCenter(
   normalGap: number,
   side: EdgeLabelSide,
 ): { cx: number; cy: number } {
-  if (side === 'aboveOrRight') {
+  if (side === 'aboveOrRight' || side === 'belowOrLeft') {
     const horizontal = Math.abs(tangent.x) >= Math.abs(tangent.y)
-    return horizontal
-      ? { cx: point.x, cy: point.y - normalGap }
-      : { cx: point.x + normalGap, cy: point.y }
+    const belowOrLeft = side === 'belowOrLeft'
+    if (horizontal) {
+      return {
+        cx: point.x,
+        cy: belowOrLeft ? point.y + normalGap : point.y - normalGap,
+      }
+    }
+    return {
+      cx: belowOrLeft ? point.x - normalGap : point.x + normalGap,
+      cy: point.y,
+    }
   }
   const sign = side === 'pathRight' ? -1 : 1
   const nx = -tangent.y * sign
