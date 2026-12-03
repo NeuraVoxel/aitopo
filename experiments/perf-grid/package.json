@@ -1,0 +1,19 @@
+{
+  "name": "perf-grid-engine-compare",
+  "private": true,
+  "type": "module",
+  "description": "THROWAWAY: N×N grid Create/Clear compare for aitopo / twaver / LeaferUI (Performance.html-style).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@leafer-in/viewport": "1.12.4",
+    "leafer-ui": "^1.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}
