@@ -20,6 +20,7 @@ Canvas / 无限画布 UI 模式（场景图、编辑工具、稠密绘制）在 
 
 - 新克隆：`git submodule update --init --depth 1 vendor/leafer-ui`。
 - 引擎提案可引用 Leafer 的画布思路；脏区绘制 / 交互 / chrome 仍以 twaver 为准。
+- ADAS Map 不得以 Leafer 作为官方宿主；见 [Leafer ADAS Map 可行性](../architecture/2026-12-03-leafer-adas-map-feasibility.md)。仅允许在 `experiments/leafer-adas-map/` 放 throwaway 对照页。
 
 ## Testing
 

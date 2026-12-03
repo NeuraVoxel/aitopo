@@ -1,0 +1,19 @@
+{
+  "name": "leafer-adas-map-spike",
+  "private": true,
+  "type": "module",
+  "description": "THROWAWAY spike: ADAS Map corridor drawn with Leafer (not the official demo host).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@leafer-in/viewport": "1.12.4",
+    "leafer-ui": "^1.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}

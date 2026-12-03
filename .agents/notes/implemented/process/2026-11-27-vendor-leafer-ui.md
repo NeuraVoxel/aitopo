@@ -20,6 +20,7 @@ Add a shallow git submodule at `vendor/leafer-ui` → https://github.com/leaferj
 
 - Fresh clones: `git submodule update --init --depth 1 vendor/leafer-ui`.
 - Engine proposals may cite Leafer patterns for canvas ideas; twaver remains the render-engine authority for dirty paint / interactions / chrome.
+- ADAS Map must not adopt Leafer as an official host; see [Leafer ADAS Map feasibility](../architecture/2026-12-03-leafer-adas-map-feasibility.md). A throwaway compare app may live under `experiments/leafer-adas-map/` only.
 
 ## Testing
 
