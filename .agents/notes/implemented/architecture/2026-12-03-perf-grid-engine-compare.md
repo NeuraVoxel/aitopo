@@ -26,7 +26,8 @@ Add a throwaway Vite app at [`experiments/perf-grid/`](../../../../experiments/p
 - Run: `cd experiments/perf-grid && pnpm install && pnpm dev`.
 - Delete the folder and this note pair when the comparison is finished.
 - Numbers are methodology-aligned, not absolute rankings; interpret with the API asymmetry table in the experiment README.
-- Experiment must not patch `src/` — lean chrome is document/`NetworkOptions` only; zoom stays product `MIN_ZOOM`/`MAX_ZOOM`.
+- Lean chrome is document/`NetworkOptions` only (no ad-hoc `src/` forks in the harness).
+- Zoom defaults are unrestricted ([viewport zoom range](2026-12-03-viewport-zoom-range.md)); harness need not pass min/max.
 - aitopo harness is lean: `shadow: null`, select/hover `glow: false`, no icons, edges `flow/bundle/arrow` off, `expandPartialDirty: false`.
 
 ## Testing

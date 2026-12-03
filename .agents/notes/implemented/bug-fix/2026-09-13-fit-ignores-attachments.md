@@ -11,7 +11,7 @@ After clicking Fit, content could end up outside the container. `contentBounds(s
 - `Network.contentBounds()` — instance method over the validated ViewSet: unions every active node/edge/group view (`view.bounds` unions include scene attachments; group views contribute `bandBounds`). Hover-only tooltips stay excluded so transient hover state never changes the fit rect.
 - `Network.fitContent(padding = 24)` — validates, measures, and applies `fitBounds` through `updateCamera` in one call; the demo's Fit button/hook now uses it instead of the scene-only helper.
 - Standalone `contentBounds(scene)` stays exported but expanded groups now contribute `computeGroupBandBounds` instead of the declared rect.
-- The `MIN_ZOOM` clamp behavior is unchanged: content wider than the viewport at minimum zoom still overflows symmetrically by design (e.g. the DSH boot mount network spans ~18k world px).
+- Zoom clamp follows Viewport defaults (effectively unrestricted as of [viewport zoom range](../architecture/2026-12-03-viewport-zoom-range.md)); hosts may still pass a tighter `minZoom` so oversized content overflows at that floor.
 
 ## Alternatives considered
 

@@ -51,6 +51,7 @@ Same topology and spacing (`70px`); different API costs by design.
 ## Controls
 
 - Row / Column — same option list as Performance.html (`10`…`1000`)
+- **Links** — checkbox (default off); when on, create neighbor edges/links
 - Create / Clear
 - Engine tabs — remounts a single `#view`
 

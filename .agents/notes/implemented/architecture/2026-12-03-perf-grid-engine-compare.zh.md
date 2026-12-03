@@ -26,7 +26,8 @@ Status: implemented
 - 运行：`cd experiments/perf-grid && pnpm install && pnpm dev`。
 - 对比结束后可删除该目录与本笔记对。
 - 读数只在方法论上对齐，不是绝对排名；须结合实验 README 的 API 不对称表解读。
-- 实验不得改 `src/` — 瘦身仅用 document / 已有 `NetworkOptions`；缩放沿用产品 `MIN_ZOOM` / `MAX_ZOOM`。
+- 压测瘦身只用 document / `NetworkOptions`（不在 harness 里临时改引擎实现）。
+- 缩放默认不限制（见 [viewport zoom range](2026-12-03-viewport-zoom-range.md)）；harness 不必再传 min/max。
 - aitopo 压测为瘦身配置：`shadow: null`、选中/悬停 `glow: false`、无图标，边关闭 `flow/bundle/arrow`，`expandPartialDirty: false`。
 
 ## Testing

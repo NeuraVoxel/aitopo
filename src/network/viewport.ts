@@ -5,8 +5,16 @@
 import type { Point, Rect } from '../geom.ts'
 import type { GraphViewport } from '../protocol/types.ts'
 
-const MIN_ZOOM = 0.25
-const MAX_ZOOM = 4
+/**
+ * Practical unbounded floor — keeps screen↔world invertible (zoom never 0).
+ * Hosts tighten via {@link Viewport.setZoomRange} or NetworkOptions.minZoom.
+ */
+const MIN_ZOOM = 1e-6
+/**
+ * Practical unbounded ceiling. Hosts tighten via {@link Viewport.setZoomRange}
+ * or NetworkOptions.maxZoom.
+ */
+const MAX_ZOOM = 1e6
 
 /** View size in CSS pixels. */
 export interface ViewSize {
@@ -21,9 +29,26 @@ export class Viewport {
   private zoom = 1
   private width = 1
   private height = 1
+  private minZoom = MIN_ZOOM
+  private maxZoom = MAX_ZOOM
 
   get state(): GraphViewport & ViewSize {
     return { x: this.x, y: this.y, zoom: this.zoom, width: this.width, height: this.height }
+  }
+
+  /**
+   * Replace the clamp used by {@link setZoom} / {@link zoomAt} / {@link fitBounds} /
+   * {@link setCamera}. Default range is effectively unrestricted
+   * ({@link MIN_ZOOM}…{@link MAX_ZOOM}).
+   * @param min - floor (forced &gt; 0).
+   * @param max - ceiling (must be ≥ min).
+   */
+  setZoomRange(min: number, max: number): void {
+    const lo = Number.isFinite(min) ? Math.max(MIN_ZOOM, min) : MIN_ZOOM
+    const hi = Number.isFinite(max) ? Math.max(lo, max) : MAX_ZOOM
+    this.minZoom = lo
+    this.maxZoom = hi
+    this.zoom = clamp(this.zoom, this.minZoom, this.maxZoom)
   }
 
   /**
@@ -38,7 +63,7 @@ export class Viewport {
    * @param zoom - absolute zoom factor.
    */
   setZoom(zoom: number): void {
-    this.zoom = clamp(zoom, MIN_ZOOM, MAX_ZOOM)
+    this.zoom = clamp(zoom, this.minZoom, this.maxZoom)
   }
 
   /**
@@ -48,7 +73,7 @@ export class Viewport {
    */
   zoomAt(screen: Point, nextZoom: number): void {
     const before = this.screenToWorld(screen)
-    this.zoom = clamp(nextZoom, MIN_ZOOM, MAX_ZOOM)
+    this.zoom = clamp(nextZoom, this.minZoom, this.maxZoom)
     const after = this.screenToWorld(screen)
     this.x += before.x - after.x
     this.y += before.y - after.y
@@ -73,8 +98,8 @@ export class Viewport {
     const availH = Math.max(1, this.height - padding * 2)
     const zoom = clamp(
       Math.min(availW / Math.max(1, bounds.width), availH / Math.max(1, bounds.height)),
-      MIN_ZOOM,
-      MAX_ZOOM,
+      this.minZoom,
+      this.maxZoom,
     )
     this.zoom = zoom
     this.x = bounds.x - (this.width / zoom - bounds.width) / 2
@@ -110,7 +135,7 @@ export class Viewport {
   setCamera(camera: GraphViewport): void {
     this.x = camera.x
     this.y = camera.y
-    this.zoom = clamp(camera.zoom, MIN_ZOOM, MAX_ZOOM)
+    this.zoom = clamp(camera.zoom, this.minZoom, this.maxZoom)
   }
 }
 

@@ -4,7 +4,7 @@
  */
 import { NODE_SIZE, ORIGIN, SPACING } from '../scenario.ts'
 import { LINK_STROKE, NODE_FILL, NODE_STROKE, STAGE_BG } from '../theme.ts'
-import type { CreateResult, EngineDriver } from './types.ts'
+import type { CreateOptions, CreateResult, EngineDriver } from './types.ts'
 
 type TwaverNs = {
   ElementBox: new () => TwaverBox
@@ -181,8 +181,9 @@ export function createTwaverDriver(): EngineDriver {
       syncBounds()
     },
 
-    create(rows, cols) {
+    create(opts: CreateOptions) {
       if (!tw || !box || !network) throw new Error('twaver not mounted')
+      const { rows, cols, withLinks } = opts
       box.clear()
       network.setZoom(1)
       syncBounds()
@@ -212,27 +213,31 @@ export function createTwaverDriver(): EngineDriver {
         }
       }
 
-      const linkList = new tw.List()
-      for (let j = 0; j < rows; j++) {
-        for (let i = 0; i < cols; i++) {
-          const index = i + j * cols
-          if (i > 0) {
-            linkList.add(new tw.Link(nodes[index]!, nodes[index - 1]!))
-          }
-          if (j > 0) {
-            linkList.add(new tw.Link(nodes[index]!, nodes[index - cols]!))
+      let links = 0
+      if (withLinks) {
+        const linkList = new tw.List()
+        for (let j = 0; j < rows; j++) {
+          for (let i = 0; i < cols; i++) {
+            const index = i + j * cols
+            if (i > 0) {
+              linkList.add(new tw.Link(nodes[index]!, nodes[index - 1]!))
+            }
+            if (j > 0) {
+              linkList.add(new tw.Link(nodes[index]!, nodes[index - cols]!))
+            }
           }
         }
+        linkList.forEach(link => {
+          box!.add(link)
+        })
+        links = rows * Math.max(0, cols - 1) + cols * Math.max(0, rows - 1)
       }
-      linkList.forEach(link => {
-        box!.add(link)
-      })
 
       console.timeEnd('twaver:createData')
       syncBounds()
       return {
         nodes: rows * cols,
-        links: rows * Math.max(0, cols - 1) + cols * Math.max(0, rows - 1),
+        links,
       } satisfies CreateResult
     },
 

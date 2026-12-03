@@ -1,7 +1,7 @@
 import { Network, type GraphDocument, type GraphEdge, type GraphNode } from '@neuravoxel/aitopo'
 import { NODE_SIZE, buildGrid } from '../scenario.ts'
 import { LINK_STROKE, NODE_FILL, NODE_STROKE, STAGE_BG } from '../theme.ts'
-import type { EngineDriver } from './types.ts'
+import type { CreateOptions, EngineDriver } from './types.ts'
 
 /**
  * Extreme-throughput chrome for the compare harness:
@@ -56,9 +56,9 @@ export function createAitopoDriver(): EngineDriver {
       network.load(emptyDoc())
     },
 
-    create(rows, cols) {
+    create(opts: CreateOptions) {
       if (!network) throw new Error('aitopo not mounted')
-      const grid = buildGrid(rows, cols)
+      const grid = buildGrid(opts.rows, opts.cols)
       const nodes: GraphNode[] = grid.nodes.map(n => ({
         id: n.id,
         type: 'node',
@@ -70,12 +70,14 @@ export function createAitopoDriver(): EngineDriver {
         style: PERF_NODE_STYLE,
         data: { fill: NODE_FILL, stroke: NODE_STROKE },
       }))
-      const edges: GraphEdge[] = grid.links.map(l => ({
-        id: l.id,
-        from: l.fromId,
-        to: l.toId,
-        style: PERF_EDGE_STYLE,
-      }))
+      const edges: GraphEdge[] = opts.withLinks
+        ? grid.links.map(l => ({
+            id: l.id,
+            from: l.fromId,
+            to: l.toId,
+            style: PERF_EDGE_STYLE,
+          }))
+        : []
       const doc: GraphDocument = {
         version: 1,
         meta: { title: 'Perf grid', kind: 'custom' },

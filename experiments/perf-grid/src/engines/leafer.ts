@@ -2,7 +2,7 @@ import '@leafer-in/viewport'
 import { Box, DragEvent, Group, Leafer, Path, PointerEvent } from 'leafer-ui'
 import { NODE_SIZE, buildGrid } from '../scenario.ts'
 import { LINK_STROKE, NODE_FILL, NODE_STROKE, STAGE_BG } from '../theme.ts'
-import type { CreateResult, EngineDriver } from './types.ts'
+import type { CreateOptions, CreateResult, EngineDriver } from './types.ts'
 
 type LinkPair = {
   readonly fromId: string
@@ -101,22 +101,26 @@ export function createLeaferDriver(): EngineDriver {
       })
     },
 
-    create(rows, cols) {
+    create(opts: CreateOptions) {
       if (!world) throw new Error('leafer not mounted')
       clearSelection()
       world.clear()
       nodesById = new Map()
-      const grid = buildGrid(rows, cols)
+      const grid = buildGrid(opts.rows, opts.cols)
       console.time('leafer:createData')
 
-      linkPairs = grid.links.map(l => ({ fromId: l.fromId, toId: l.toId }))
+      linkPairs = opts.withLinks
+        ? grid.links.map(l => ({ fromId: l.fromId, toId: l.toId }))
+        : []
 
-      linksPath = new Path({
-        path: '',
-        stroke: LINK_STROKE,
-        strokeWidth: 1,
-        hittable: false,
-      })
+      linksPath = opts.withLinks
+        ? new Path({
+            path: '',
+            stroke: LINK_STROKE,
+            strokeWidth: 1,
+            hittable: false,
+          })
+        : null
 
       const nodesGroup = new Group({ name: 'nodes' })
       for (const n of grid.nodes) {
@@ -137,10 +141,12 @@ export function createLeaferDriver(): EngineDriver {
             strokeWidth: HOVER_STROKE_WIDTH,
           },
         })
-        // Keep neighbor links glued while dragging (aitopo / twaver edge follow).
-        box.on(DragEvent.DRAG, () => {
-          rebuildLinks()
-        })
+        if (opts.withLinks) {
+          // Keep neighbor links glued while dragging (aitopo / twaver edge follow).
+          box.on(DragEvent.DRAG, () => {
+            rebuildLinks()
+          })
+        }
         // Keep select chrome while dragging the active node.
         box.on(DragEvent.START, () => {
           selectBox(box)
@@ -149,11 +155,16 @@ export function createLeaferDriver(): EngineDriver {
         nodesGroup.add(box)
       }
 
-      rebuildLinks()
-      world.add(linksPath)
+      if (linksPath) {
+        rebuildLinks()
+        world.add(linksPath)
+      }
       world.add(nodesGroup)
       console.timeEnd('leafer:createData')
-      return { nodes: grid.nodes.length, links: grid.links.length } satisfies CreateResult
+      return {
+        nodes: grid.nodes.length,
+        links: linkPairs.length,
+      } satisfies CreateResult
     },
 
     clear() {

@@ -63,7 +63,7 @@ import { DirtyAccumulator, MAX_PARTIAL_DIRTY_ABSORBS } from './dirty.ts'
 import { DIRTY_SEED_AA_GROW } from './paint-pad.ts'
 import { GestureEditor } from './gesture-editor.ts'
 import { OverlayChromeRegistry } from './overlay-chrome-registry.ts'
-import { Viewport } from './viewport.ts'
+import { MAX_ZOOM, MIN_ZOOM, Viewport } from './viewport.ts'
 
 export type GraphEventHandler = (event: GraphEvent) => void
 
@@ -97,6 +97,15 @@ export interface NetworkOptions {
    * Top-right Zoom + rAF FPS HUD on the view. Default `true`.
    */
   readonly viewStatsVisible?: boolean
+  /**
+   * Zoom floor for wheel / setZoom / fitBounds / setCamera.
+   * Default {@link MIN_ZOOM} (`1e-6`, effectively unrestricted).
+   */
+  readonly minZoom?: number
+  /**
+   * Zoom ceiling. Default {@link MAX_ZOOM} (`1e6`, effectively unrestricted).
+   */
+  readonly maxZoom?: number
   /**
    * Build the paint backend after canvases exist.
    * Default: Canvas2DRenderer with the mounted root/overlay canvases.
@@ -181,6 +190,10 @@ export class Network {
     this.debugPaintRects = options.debugPaintRects === true
     this.expandPartialDirtyEnabled = options.expandPartialDirty !== false
     this.views.setShowNodeIconsDefault(options.showNodeIcons !== false)
+    this.viewport.setZoomRange(
+      options.minZoom ?? MIN_ZOOM,
+      options.maxZoom ?? MAX_ZOOM,
+    )
     this.chrome = new OverlayChromeRegistry(() => {
       this.requestOverlayPaint()
     })

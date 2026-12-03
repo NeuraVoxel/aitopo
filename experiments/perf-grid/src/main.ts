@@ -10,9 +10,11 @@ const hud = mustEl('#hud')
 const fpsEl = mustEl('#fps')
 const rowsSelect = mustEl('#rows') as HTMLSelectElement
 const colsSelect = mustEl('#cols') as HTMLSelectElement
+const withLinksChk = mustEl('#with-links') as HTMLInputElement
 const createBtn = mustEl('#create') as HTMLButtonElement
 const clearBtn = mustEl('#clear') as HTMLButtonElement
 const tabs = mustEl('#engine-tabs')
+withLinksChk.checked = false
 
 startFps(fps => {
   fpsEl.innerHTML = `<span>FPS · ${current?.label ?? '—'}</span>${fps}`
@@ -116,7 +118,11 @@ async function onCreate(): Promise<void> {
   createBtn.disabled = true
   try {
     const t0 = performance.now()
-    const result = current.create(rows, cols)
+    const result = current.create({
+      rows,
+      cols,
+      withLinks: withLinksChk.checked,
+    })
     const createMs = performance.now() - t0
     const paintMs = await nextPaint()
     renderHud({
