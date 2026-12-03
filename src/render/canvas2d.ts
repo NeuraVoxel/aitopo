@@ -48,8 +48,13 @@ export interface NodePaintView {
   readonly angle?: number
   /** Relative pivot inside `bodyBounds`; omitted ≡ center. */
   readonly angleAnchor?: GraphAngleAnchor
-  /** Circle body (tool / data.shape). */
+  /** Circle body (tool / `data.shape: "circle"`). */
   readonly circular: boolean
+  /**
+   * Diamond body (`type: "decision"` / `data.shape: "diamond"`).
+   * Mutually exclusive with {@link circular} in engine resolve.
+   */
+  readonly diamond: boolean
   /** Whole-node opacity `[0, 1]`; default `1`. */
   readonly alpha: number
   readonly shadow?: {
@@ -499,6 +504,23 @@ export class Canvas2DRenderer implements Renderer {
       const r = Math.min(bounds.width, bounds.height) / 2
       ctx.beginPath()
       ctx.arc(cx, cy, r, 0, Math.PI * 2)
+      ctx.fillStyle = fill
+      ctx.fill()
+      clearBodyOuterShadow(ctx)
+      ctx.strokeStyle = stroke
+      ctx.lineWidth = lineWidth
+      if (dash !== undefined && dash.length > 0) ctx.setLineDash([...dash])
+      ctx.stroke()
+      ctx.setLineDash([])
+    } else if (view.diamond) {
+      const cx = bounds.x + bounds.width / 2
+      const cy = bounds.y + bounds.height / 2
+      ctx.beginPath()
+      ctx.moveTo(cx, bounds.y)
+      ctx.lineTo(bounds.x + bounds.width, cy)
+      ctx.lineTo(cx, bounds.y + bounds.height)
+      ctx.lineTo(bounds.x, cy)
+      ctx.closePath()
       ctx.fillStyle = fill
       ctx.fill()
       clearBodyOuterShadow(ctx)

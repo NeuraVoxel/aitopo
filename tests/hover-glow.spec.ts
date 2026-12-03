@@ -76,6 +76,7 @@ function bodyView(overrides: Partial<NodePaintView> = {}): NodePaintView {
     selected: false,
     hovered: false,
     circular: false,
+    diamond: false,
     alpha: 1,
     attachments: [],
     overlayAttachments: [],

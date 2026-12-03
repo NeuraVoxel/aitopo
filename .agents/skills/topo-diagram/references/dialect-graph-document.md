@@ -54,6 +54,8 @@ Do not invent host-drawn badges; missing Alarm chrome → aitopo requirement.
 
 Optional dashed body outline (e.g. security / optional nodes): `style.strokeDash: [4, 4]` (solid when omitted).
 
+**Body silhouette:** rectangle by default. Circle when `type: "tool"` or `data.shape: "circle"`. Diamond when `type: "decision"` or `data.shape: "diamond"`. Explicit `data.shape` wins over the type default.
+
 ## Nodes
 
 - Stable, readable `id`.

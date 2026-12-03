@@ -47,7 +47,7 @@ Adapted from diagram-design §6; expressed in aitopo fields:
 }
 ```
 
-Decision nodes: same chrome; use `type: "decision"` and diamond-like reading via short label (`Valid?`). Merge: `type: "merge"`, label `·` or `Join`, muted fill `#eef0f3`.
+Decision nodes: same chrome; use `type: "decision"` (engine paints a diamond body; optional `data.shape: "diamond"` on other types). Prefer a short label (`Valid?` / `评估通过?`). Merge: `type: "merge"`, label `·` or `Join`, muted fill `#eef0f3`.
 
 ## Recipe catalog
 

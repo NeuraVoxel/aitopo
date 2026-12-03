@@ -43,6 +43,7 @@ export class NodeView {
   private angleDeg = 0
   private angleAnchorCache: GraphAngleAnchor | undefined
   private circular = false
+  private diamond = false
   private active = false
   private shadow: GraphShadowStyle | undefined
   private alpha = 1
@@ -162,6 +163,7 @@ export class NodeView {
       this.angleDeg = 0
       this.angleAnchorCache = undefined
       this.circular = false
+      this.diamond = false
       this.shadow = undefined
       this.alpha = 1
       this.strokeDash = undefined
@@ -178,7 +180,9 @@ export class NodeView {
     this.body = nodeBounds(node)
     this.angleDeg = normalizeAngleDegrees(node.angle ?? 0)
     this.angleAnchorCache = node.angleAnchor
-    this.circular = node.type === 'tool' || node.data?.shape === 'circle'
+    const body = resolveNodeBodyShape(node.type, node.data?.shape)
+    this.circular = body === 'circle'
+    this.diamond = body === 'diamond'
     // `null` opts out of the default soft shadow (dense occupancy cells, etc.).
     this.shadow = node.style?.shadow === null
       ? undefined
@@ -250,6 +254,7 @@ export class NodeView {
       ...(this.angleDeg !== 0 ? { angle: this.angleDeg } : {}),
       ...(this.angleAnchorCache !== undefined ? { angleAnchor: this.angleAnchorCache } : {}),
       circular: this.circular,
+      diamond: this.diamond,
       alpha: paintAlpha,
       ...(this.shadow !== undefined ? { shadow: this.shadow } : {}),
       ...(this.strokeDash !== undefined ? { strokeDash: this.strokeDash } : {}),
@@ -265,6 +270,21 @@ export class NodeView {
 function clampAlpha(value: number | undefined): number {
   if (value === undefined || Number.isNaN(value)) return 1
   return Math.min(1, Math.max(0, value))
+}
+
+/**
+ * Resolve body silhouette from explicit `data.shape` (wins) or node `type` defaults.
+ * `circle` / `tool` → circle; `diamond` / `decision` → diamond; else rectangle.
+ */
+function resolveNodeBodyShape(
+  type: string,
+  shape: unknown,
+): 'rect' | 'circle' | 'diamond' {
+  if (shape === 'circle') return 'circle'
+  if (shape === 'diamond') return 'diamond'
+  if (type === 'tool') return 'circle'
+  if (type === 'decision') return 'diamond'
+  return 'rect'
 }
 
 function syncAttachments(
