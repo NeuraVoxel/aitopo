@@ -2,7 +2,8 @@ import type { GraphDocument } from '../../../src/protocol/types.ts'
 import type { DemoSample } from '../types.ts'
 
 /**
- * Elements Node showcase: labels, lock, angle / angleAnchor, and followHostId.
+ * Elements Node showcase: body shapes (rect / circle / diamond), labels, lock,
+ * angle / angleAnchor, and followHostId.
  * Drag `follow-host` in Edit mode — follower node + trail path translate with it.
  */
 export const nodeDocument: GraphDocument = {
@@ -92,6 +93,90 @@ export const nodeDocument: GraphDocument = {
       data: { fill: '#f0fdf4', stroke: '#16a34a' },
       style: { showIcon: false, label: { fontSize: 11 } },
     },
+    // Body silhouettes: type defaults + explicit data.shape overrides.
+    {
+      id: 'shape-rect',
+      type: 'unit',
+      label: 'rect',
+      x: 60,
+      y: 440,
+      w: 72,
+      h: 48,
+      data: { fill: '#f8fafc', stroke: '#64748b' },
+      style: { showIcon: false, label: { fontSize: 11 } },
+    },
+    {
+      id: 'shape-circle-type',
+      type: 'tool',
+      label: 'circle',
+      label2: 'type:tool',
+      x: 160,
+      y: 432,
+      w: 64,
+      h: 64,
+      data: { fill: '#eff6ff', stroke: '#2563eb' },
+      style: {
+        showIcon: false,
+        labelPosition: 'bottom',
+        label2Position: 'top',
+        label: { fontSize: 11 },
+        label2: { fontSize: 9 },
+      },
+    },
+    {
+      id: 'shape-diamond-type',
+      type: 'decision',
+      label: 'diamond',
+      label2: 'type:decision',
+      x: 260,
+      y: 432,
+      w: 72,
+      h: 64,
+      data: { fill: '#fef3c7', stroke: '#d97706' },
+      style: {
+        showIcon: false,
+        labelPosition: 'bottom',
+        label2Position: 'top',
+        label: { fontSize: 11 },
+        label2: { fontSize: 9 },
+      },
+    },
+    {
+      id: 'shape-circle-data',
+      type: 'unit',
+      label: 'circle',
+      label2: 'data.shape',
+      x: 380,
+      y: 432,
+      w: 64,
+      h: 64,
+      data: { shape: 'circle', fill: '#ecfdf5', stroke: '#059669' },
+      style: {
+        showIcon: false,
+        labelPosition: 'bottom',
+        label2Position: 'top',
+        label: { fontSize: 11 },
+        label2: { fontSize: 9 },
+      },
+    },
+    {
+      id: 'shape-diamond-data',
+      type: 'unit',
+      label: 'diamond',
+      label2: 'data.shape',
+      x: 480,
+      y: 432,
+      w: 72,
+      h: 64,
+      data: { shape: 'diamond', fill: '#fdf2f8', stroke: '#db2777' },
+      style: {
+        showIcon: false,
+        labelPosition: 'bottom',
+        label2Position: 'top',
+        label: { fontSize: 11 },
+        label2: { fontSize: 9 },
+      },
+    },
   ],
   edges: [],
   groups: [],
@@ -123,6 +208,6 @@ export const nodeSample: DemoSample = {
   title: 'Node',
   group: 'elements',
   description:
-    'Node types, labels, lock, angle / angleAnchor, attachment positions, and followHostId (drag follow host in Edit).',
+    'Body shapes (rect / circle / diamond via type or data.shape), labels, lock, angle / angleAnchor, and followHostId (drag follow host in Edit).',
   document: nodeDocument,
 }

@@ -24,7 +24,7 @@ Fulfills the deferred “Engine shape primitives (true diamond / oval)” altern
 
 ## Consequences
 
-All existing `type: "decision"` nodes (skill goldens, 数据闭环 overview/detail, demo `flow-decision`) paint as diamonds after rebundle — no document migration. Oval / stadium body shapes stay unimplemented. Skill layout recipes document the diamond default.
+All existing `type: "decision"` nodes (skill goldens, 数据闭环 overview/detail, demo `flow-decision`) paint as diamonds after rebundle — no document migration. Elements **Node** demo shows rect / circle / diamond via type defaults and `data.shape` overrides. Oval / stadium body shapes stay unimplemented. Skill layout recipes document the diamond default.
 
 ## Testing
 

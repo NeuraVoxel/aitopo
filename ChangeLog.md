@@ -6,6 +6,7 @@ Notable changes to this repository are listed here by released semver. The versi
 
 ### Added
 
+- Elements Node demo body-shape row: rect, circle (`type: tool` / `data.shape: "circle"`), diamond (`type: decision` / `data.shape: "diamond"`).
 - `EdgeLabelSide` value `belowOrLeft` (screen-space mirror of `aboveOrRight`: H → below / V → left) for `labelSide` / `label2Side`.
 - Opt-in `GraphEdge` label rotation: `labelRotatable` / `label2Rotatable`, `labelAngle` / `label2Angle`, `labelKeepUpright` / `label2KeepUpright` (defaults `false` / `0` / `true`); paint, union AABB, and OBB hit; Elements Edge demo row.
 

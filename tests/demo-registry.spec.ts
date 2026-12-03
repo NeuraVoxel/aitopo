@@ -70,6 +70,11 @@ describe('demo sample registry', () => {
     const node = parseDocument(getSample('node')!.document)
     expect(node.nodes.find(n => n.id === 'follow-node')?.followHostId).toBe('follow-host')
     expect(node.paths?.find(p => p.id === 'follow-trail')?.followHostId).toBe('follow-host')
+    expect(node.nodes.find(n => n.id === 'shape-circle-type')?.type).toBe('tool')
+    expect(node.nodes.find(n => n.id === 'shape-diamond-type')?.type).toBe('decision')
+    expect(node.nodes.find(n => n.id === 'shape-circle-data')?.data?.shape).toBe('circle')
+    expect(node.nodes.find(n => n.id === 'shape-diamond-data')?.data?.shape).toBe('diamond')
+    expect(node.nodes.some(n => n.id === 'shape-rect')).toBe(true)
     const path = parseDocument(getSample('path')!.document)
     expect(path.paths?.map(p => p.id).sort()).toEqual([
       'angled-path',

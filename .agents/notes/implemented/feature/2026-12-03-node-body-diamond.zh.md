@@ -24,7 +24,7 @@ Status: implemented
 
 ## Consequences
 
-现有全部 `type: "decision"` 节点（skill 金样、数据闭环总览/详流、demo `flow-decision`）在 rebundle 后即画成菱形——无需迁文档。椭圆/胶囊体仍未实现。Skill layout recipes 写明菱形默认。
+现有全部 `type: "decision"` 节点（skill 金样、数据闭环总览/详流、demo `flow-decision`）在 rebundle 后即画成菱形——无需迁文档。Elements **Node** demo 展示矩形 / 圆形 / 菱形（type 默认与 `data.shape` 覆盖）。椭圆/胶囊体仍未实现。Skill layout recipes 写明菱形默认。
 
 ## Testing
 
