@@ -82,6 +82,37 @@ const graphAngleAnchorSchema = z.object({
   v: z.number(),
 })
 
+/** World pose; Zod `z.number()` rejects NaN / ±Infinity (Zod 4). */
+const graphPoseSchema = z.object({
+  x: z.number(),
+  y: z.number(),
+  z: z.number(),
+  yaw: z.number().optional(),
+  pitch: z.number().optional(),
+  roll: z.number().optional(),
+})
+
+/** 3D box extents; all axes required when `size3` is present. */
+const graphSize3Schema = z.object({
+  w: z.number().positive(),
+  h: z.number().positive(),
+  d: z.number().positive(),
+})
+
+const graphVec3Schema = z.object({
+  x: z.number(),
+  y: z.number(),
+  z: z.number(),
+})
+
+/** Optional document 3D camera (`up` default +Y, `fov` default 50 at consume time). */
+const graphCamera3Schema = z.object({
+  position: graphVec3Schema,
+  target: graphVec3Schema,
+  up: graphVec3Schema.optional(),
+  fov: z.number().positive().optional(),
+})
+
 const graphNodeSchema = z.object({
   id: z.string().min(1),
   type: z.string().min(1),
@@ -95,6 +126,8 @@ const graphNodeSchema = z.object({
   y: z.number().optional(),
   w: z.number().positive().optional(),
   h: z.number().positive().optional(),
+  pose: graphPoseSchema.optional(),
+  size3: graphSize3Schema.optional(),
   angle: z.number().optional(),
   angleAnchor: graphAngleAnchorSchema.optional(),
   parentId: z.string().optional(),
@@ -289,6 +322,7 @@ const graphGroupStyleSchema = z.object({
 const graphGroupSchema = z.object({
   id: z.string().min(1),
   label: z.string(),
+  kind: z.string().min(1).optional(),
   label2: z.string().optional(),
   tooltip: z.string().optional(),
   memberIds: z.array(z.string()),
@@ -298,6 +332,8 @@ const graphGroupSchema = z.object({
   y: z.number().optional(),
   w: z.number().positive().optional(),
   h: z.number().positive().optional(),
+  pose: graphPoseSchema.optional(),
+  size3: graphSize3Schema.optional(),
   angle: z.number().optional(),
   angleAnchor: graphAngleAnchorSchema.optional(),
   locked: z.boolean().optional(),
@@ -453,6 +489,7 @@ export const graphDocumentSchema: z.ZodType<import('./types.ts').GraphDocument> 
     shapeNodes: z.array(graphShapeNodeSchema).optional(),
     networks: z.record(z.string(), graphDocumentSchema).optional(),
     viewport: graphViewportSchema.optional(),
+    camera3: graphCamera3Schema.optional(),
   }),
 ) as z.ZodType<import('./types.ts').GraphDocument>
 
@@ -468,6 +505,10 @@ const patchOpSchema = z.discriminatedUnion('op', [
       followHostId: z.union([z.string().min(1), z.null()]).optional(),
       /** `null` clears layer (`layerId` omitted → default). */
       layerId: z.union([z.string().min(1), z.null()]).optional(),
+      /** `null` clears pose (`pose` omitted). */
+      pose: z.union([graphPoseSchema, z.null()]).optional(),
+      /** `null` clears size3 (`size3` omitted). */
+      size3: z.union([graphSize3Schema, z.null()]).optional(),
     }),
   }),
   z.object({ op: z.literal('removeNode'), id: z.string().min(1) }),
@@ -490,6 +531,10 @@ const patchOpSchema = z.discriminatedUnion('op', [
       followHostId: z.union([z.string().min(1), z.null()]).optional(),
       /** `null` clears layer (`layerId` omitted → default). */
       layerId: z.union([z.string().min(1), z.null()]).optional(),
+      /** `null` clears pose (`pose` omitted). */
+      pose: z.union([graphPoseSchema, z.null()]).optional(),
+      /** `null` clears size3 (`size3` omitted). */
+      size3: z.union([graphSize3Schema, z.null()]).optional(),
     }),
   }),
   z.object({ op: z.literal('removeGroup'), id: z.string().min(1) }),

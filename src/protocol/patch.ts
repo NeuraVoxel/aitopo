@@ -19,9 +19,80 @@ import type {
   GraphNodeStyle,
   GraphPath,
   GraphPathStyle,
+  GraphPose,
   GraphShapeNode,
   GraphShapeNodeStyle,
+  GraphSize3,
 } from './types.ts'
+
+/**
+ * Keep planar `x`/`y` and `pose.x`/`pose.y` mirrored after merge.
+ * - Patch sets `pose` → `x`/`y` become `pose.x`/`pose.y` (pose wins if both set).
+ * - Patch sets `x` and/or `y` while pose exists → update those pose axes; keep z/yaw/pitch/roll.
+ * - No pose after merge → leave planar fields alone (do not invent pose).
+ */
+function syncPoseAndXY<T extends {
+  readonly x?: number
+  readonly y?: number
+  readonly pose?: GraphPose
+}>(
+  element: T,
+  patch: {
+    readonly x?: number | undefined
+    readonly y?: number | undefined
+    readonly pose?: PoseInput | null | undefined
+  },
+): T {
+  if (patch.pose !== undefined) {
+    // `pose: null` clears pose; do not invent one or rewrite x/y from a missing pose.
+    if (patch.pose === null) return element
+    const pose = element.pose
+    if (pose === undefined) return element
+    return { ...element, x: pose.x, y: pose.y }
+  }
+  const pose = element.pose
+  if (pose === undefined) return element
+  if (patch.x === undefined && patch.y === undefined) return element
+  return {
+    ...element,
+    pose: {
+      ...pose,
+      ...(patch.x !== undefined && element.x !== undefined ? { x: element.x } : {}),
+      ...(patch.y !== undefined && element.y !== undefined ? { y: element.y } : {}),
+    },
+  }
+}
+
+/** Loose pose input (Zod partials may include explicit `undefined` optionals). */
+type PoseInput = {
+  readonly x: number
+  readonly y: number
+  readonly z: number
+  readonly yaw?: number | undefined
+  readonly pitch?: number | undefined
+  readonly roll?: number | undefined
+}
+
+type Size3Input = {
+  readonly w: number
+  readonly h: number
+  readonly d: number
+}
+
+function asPose(raw: PoseInput): GraphPose {
+  return {
+    x: raw.x,
+    y: raw.y,
+    z: raw.z,
+    ...(raw.yaw !== undefined ? { yaw: raw.yaw } : {}),
+    ...(raw.pitch !== undefined ? { pitch: raw.pitch } : {}),
+    ...(raw.roll !== undefined ? { roll: raw.roll } : {}),
+  }
+}
+
+function asSize3(raw: Size3Input): GraphSize3 {
+  return { w: raw.w, h: raw.h, d: raw.d }
+}
 
 function asAngle(raw: number | undefined): number | undefined {
   return raw === undefined ? undefined : normalizeAngleDegrees(raw)
@@ -363,6 +434,8 @@ function asNode(raw: {
   y?: number | undefined
   w?: number | undefined
   h?: number | undefined
+  pose?: PoseInput | undefined
+  size3?: Size3Input | undefined
   angle?: number | undefined
   angleAnchor?: { readonly u?: number; readonly v?: number } | undefined
   parentId?: string | undefined
@@ -381,7 +454,7 @@ function asNode(raw: {
   data?: Record<string, unknown> | undefined
 }): GraphNode {
   const node: GraphNode = { id: raw.id, type: raw.type, label: raw.label }
-  return applyOptionalNode(node, {
+  return syncPoseAndXY(applyOptionalNode(node, {
     label2: raw.label2,
     icon: raw.icon,
     vectorImage: raw.vectorImage,
@@ -391,6 +464,8 @@ function asNode(raw: {
     y: raw.y,
     w: raw.w,
     h: raw.h,
+    pose: raw.pose !== undefined ? asPose(raw.pose) : undefined,
+    size3: raw.size3 !== undefined ? asSize3(raw.size3) : undefined,
     angle: asAngle(raw.angle),
     angleAnchor: asAngleAnchor(raw.angleAnchor),
     parentId: raw.parentId,
@@ -402,7 +477,7 @@ function asNode(raw: {
     alarms: raw.alarms,
     style: raw.style !== undefined ? asNodeStyle(raw.style) : undefined,
     data: raw.data,
-  })
+  }), { x: raw.x, y: raw.y, pose: raw.pose })
 }
 
 function mergeNode(
@@ -419,6 +494,8 @@ function mergeNode(
     y?: number | undefined
     w?: number | undefined
     h?: number | undefined
+    pose?: PoseInput | null | undefined
+    size3?: Size3Input | null | undefined
     angle?: number | undefined
     angleAnchor?: { readonly u?: number; readonly v?: number } | undefined
     parentId?: string | undefined
@@ -451,7 +528,17 @@ function mergeNode(
   const layerId = patch.layerId === null
     ? undefined
     : (patch.layerId ?? current.layerId)
-  return applyOptionalNode(base, {
+  const pose = patch.pose === null
+    ? undefined
+    : (patch.pose !== undefined
+      ? asPose(patch.pose)
+      : (current.pose !== undefined ? asPose(current.pose) : undefined))
+  const size3 = patch.size3 === null
+    ? undefined
+    : (patch.size3 !== undefined
+      ? asSize3(patch.size3)
+      : (current.size3 !== undefined ? asSize3(current.size3) : undefined))
+  const merged = applyOptionalNode(base, {
     label2: patch.label2 ?? current.label2,
     icon: patch.icon ?? current.icon,
     vectorImage: patch.vectorImage ?? current.vectorImage,
@@ -461,6 +548,8 @@ function mergeNode(
     y: patch.y ?? current.y,
     w: patch.w ?? current.w,
     h: patch.h ?? current.h,
+    pose,
+    size3,
     angle: asAngle(patch.angle !== undefined ? patch.angle : current.angle),
     angleAnchor: asAngleAnchor(
       patch.angleAnchor !== undefined ? patch.angleAnchor : current.angleAnchor,
@@ -477,6 +566,7 @@ function mergeNode(
       : current.style,
     data: patch.data ?? (current.data !== undefined ? { ...current.data } : undefined),
   })
+  return syncPoseAndXY(merged, patch)
 }
 
 /** One-level style merge: top keys overwrite; nested objects replace as units. */
@@ -504,6 +594,8 @@ function applyOptionalNode(
     y?: number | undefined
     w?: number | undefined
     h?: number | undefined
+    pose?: GraphPose | undefined
+    size3?: GraphSize3 | undefined
     angle?: number | undefined
     angleAnchor?: GraphAngleAnchor | undefined
     parentId?: string | undefined
@@ -533,6 +625,8 @@ function applyOptionalNode(
     ...(raw.y !== undefined ? { y: raw.y } : {}),
     ...(raw.w !== undefined ? { w: raw.w } : {}),
     ...(raw.h !== undefined ? { h: raw.h } : {}),
+    ...(raw.pose !== undefined ? { pose: raw.pose } : {}),
+    ...(raw.size3 !== undefined ? { size3: raw.size3 } : {}),
     ...(raw.angle !== undefined ? { angle: raw.angle } : {}),
     ...(raw.angleAnchor !== undefined ? { angleAnchor: raw.angleAnchor } : {}),
     ...(raw.parentId !== undefined ? { parentId: raw.parentId } : {}),
@@ -683,9 +777,10 @@ function asEdgeStyle(raw: object): GraphEdgeStyle {
   return raw as GraphEdgeStyle
 }
 
-function asGroup(raw: {
+type GroupFields = {
   id: string
   label: string
+  kind?: string | undefined
   label2?: string | undefined
   tooltip?: string | undefined
   memberIds: readonly string[]
@@ -695,6 +790,8 @@ function asGroup(raw: {
   y?: number | undefined
   w?: number | undefined
   h?: number | undefined
+  pose?: PoseInput | undefined
+  size3?: Size3Input | undefined
   angle?: number | undefined
   angleAnchor?: { readonly u?: number; readonly v?: number } | undefined
   locked?: boolean | undefined
@@ -709,13 +806,16 @@ function asGroup(raw: {
   }> | undefined
   style?: GraphGroupStyle | undefined
   data?: Readonly<Record<string, unknown>> | undefined
-}): GraphGroup {
+}
+
+function buildGroup(raw: GroupFields): GraphGroup {
   const angle = asAngle(raw.angle)
   const angleAnchor = asAngleAnchor(raw.angleAnchor)
   return {
     id: raw.id,
     label: raw.label,
     memberIds: [...raw.memberIds],
+    ...(raw.kind !== undefined ? { kind: raw.kind } : {}),
     ...(raw.label2 !== undefined ? { label2: raw.label2 } : {}),
     ...(raw.tooltip !== undefined ? { tooltip: raw.tooltip } : {}),
     ...(raw.parentId !== undefined ? { parentId: raw.parentId } : {}),
@@ -724,6 +824,8 @@ function asGroup(raw: {
     ...(raw.y !== undefined ? { y: raw.y } : {}),
     ...(raw.w !== undefined ? { w: raw.w } : {}),
     ...(raw.h !== undefined ? { h: raw.h } : {}),
+    ...(raw.pose !== undefined ? { pose: asPose(raw.pose) } : {}),
+    ...(raw.size3 !== undefined ? { size3: asSize3(raw.size3) } : {}),
     ...(angle !== undefined ? { angle } : {}),
     ...(angleAnchor !== undefined ? { angleAnchor } : {}),
     ...(raw.locked !== undefined ? { locked: raw.locked } : {}),
@@ -736,10 +838,15 @@ function asGroup(raw: {
   }
 }
 
+function asGroup(raw: GroupFields): GraphGroup {
+  return syncPoseAndXY(buildGroup(raw), { x: raw.x, y: raw.y, pose: raw.pose })
+}
+
 function mergeGroup(
   current: GraphGroup,
   patch: {
     label?: string | undefined
+    kind?: string | undefined
     label2?: string | undefined
     tooltip?: string | undefined
     memberIds?: readonly string[] | undefined
@@ -749,6 +856,8 @@ function mergeGroup(
     y?: number | undefined
     w?: number | undefined
     h?: number | undefined
+    pose?: PoseInput | null | undefined
+    size3?: Size3Input | null | undefined
     angle?: number | undefined
     angleAnchor?: { readonly u?: number; readonly v?: number } | undefined
     locked?: boolean | undefined
@@ -771,9 +880,16 @@ function mergeGroup(
   const layerId = patch.layerId === null
     ? undefined
     : (patch.layerId ?? current.layerId)
-  return asGroup({
+  const pose = patch.pose === null
+    ? undefined
+    : (patch.pose !== undefined ? patch.pose : current.pose)
+  const size3 = patch.size3 === null
+    ? undefined
+    : (patch.size3 !== undefined ? patch.size3 : current.size3)
+  const merged = buildGroup({
     id: current.id,
     label: patch.label ?? current.label,
+    kind: patch.kind ?? current.kind,
     label2: patch.label2 ?? current.label2,
     tooltip: patch.tooltip ?? current.tooltip,
     memberIds: patch.memberIds ?? current.memberIds,
@@ -783,6 +899,8 @@ function mergeGroup(
     y: patch.y ?? current.y,
     w: patch.w ?? current.w,
     h: patch.h ?? current.h,
+    pose,
+    size3,
     angle: patch.angle !== undefined ? patch.angle : current.angle,
     angleAnchor: patch.angleAnchor !== undefined
       ? patch.angleAnchor
@@ -802,6 +920,7 @@ function mergeGroup(
       : current.style,
     data: patch.data ?? current.data,
   })
+  return syncPoseAndXY(merged, patch)
 }
 
 /** One-level style merge: top keys overwrite; nested objects replace as units. */

@@ -15,8 +15,10 @@ import type {
   GraphGroup,
   GraphNode,
   GraphPath,
+  GraphPose,
   GraphShadowStyle,
   GraphShapeNode,
+  GraphSize3,
 } from './types.ts'
 
 /**
@@ -212,6 +214,16 @@ function invertNodePatch(node: GraphNode, patch: UpdateNodePatch): UpdateNodePat
   if (patch.y !== undefined && node.y !== undefined) inv.y = node.y
   if (patch.w !== undefined && node.w !== undefined) inv.w = node.w
   if (patch.h !== undefined && node.h !== undefined) inv.h = node.h
+  if (patch.pose !== undefined) {
+    // Before had no pose → clear with null (same pattern as followHostId).
+    inv.pose = node.pose !== undefined ? clonePose(node.pose) : null
+    // Pose apply mirrors into x/y — restore planar fields even when omitted from patch.
+    if (node.x !== undefined) inv.x = node.x
+    if (node.y !== undefined) inv.y = node.y
+  }
+  if (patch.size3 !== undefined) {
+    inv.size3 = node.size3 !== undefined ? cloneSize3(node.size3) : null
+  }
   // angle omitted ≡ 0; anchor omitted ≡ center — restore the resolved default.
   if (patch.angle !== undefined) inv.angle = node.angle ?? 0
   if (patch.angleAnchor !== undefined) {
@@ -272,10 +284,20 @@ function invertGroupPatch(group: GraphGroup, patch: UpdateGroupPatch): UpdateGro
   if (patch.memberIds !== undefined) inv.memberIds = [...group.memberIds]
   if (patch.parentId !== undefined && group.parentId !== undefined) inv.parentId = group.parentId
   if (patch.expanded !== undefined) inv.expanded = group.expanded === true
+  if (patch.kind !== undefined && group.kind !== undefined) inv.kind = group.kind
   if (patch.x !== undefined && group.x !== undefined) inv.x = group.x
   if (patch.y !== undefined && group.y !== undefined) inv.y = group.y
   if (patch.w !== undefined && group.w !== undefined) inv.w = group.w
   if (patch.h !== undefined && group.h !== undefined) inv.h = group.h
+  if (patch.pose !== undefined) {
+    // Before had no pose → clear with null (same pattern as followHostId).
+    inv.pose = group.pose !== undefined ? clonePose(group.pose) : null
+    if (group.x !== undefined) inv.x = group.x
+    if (group.y !== undefined) inv.y = group.y
+  }
+  if (patch.size3 !== undefined) {
+    inv.size3 = group.size3 !== undefined ? cloneSize3(group.size3) : null
+  }
   if (patch.locked !== undefined) inv.locked = group.locked === true
   // angle omitted ≡ 0; anchor omitted ≡ center — restore the resolved default.
   if (patch.angle !== undefined) inv.angle = group.angle ?? 0
@@ -371,6 +393,21 @@ function cloneAlarms(alarms: readonly Alarm[] | undefined): NonNullable<PatchNod
     : { id: a.id, level: a.level, message: a.message, ts: a.ts }))
 }
 
+function clonePose(pose: GraphPose): GraphPose {
+  return {
+    x: pose.x,
+    y: pose.y,
+    z: pose.z,
+    ...(pose.yaw !== undefined ? { yaw: pose.yaw } : {}),
+    ...(pose.pitch !== undefined ? { pitch: pose.pitch } : {}),
+    ...(pose.roll !== undefined ? { roll: pose.roll } : {}),
+  }
+}
+
+function cloneSize3(size3: GraphSize3): GraphSize3 {
+  return { w: size3.w, h: size3.h, d: size3.d }
+}
+
 function cloneNode(node: GraphNode): PatchNode {
   return {
     id: node.id,
@@ -385,6 +422,8 @@ function cloneNode(node: GraphNode): PatchNode {
     ...(node.y !== undefined ? { y: node.y } : {}),
     ...(node.w !== undefined ? { w: node.w } : {}),
     ...(node.h !== undefined ? { h: node.h } : {}),
+    ...(node.pose !== undefined ? { pose: clonePose(node.pose) } : {}),
+    ...(node.size3 !== undefined ? { size3: cloneSize3(node.size3) } : {}),
     ...(node.angle !== undefined ? { angle: node.angle } : {}),
     ...(node.angleAnchor !== undefined
       ? { angleAnchor: { u: node.angleAnchor.u, v: node.angleAnchor.v } }
@@ -469,6 +508,7 @@ function cloneGroup(group: GraphGroup): PatchGroup {
     id: group.id,
     label: group.label,
     memberIds: [...group.memberIds],
+    ...(group.kind !== undefined ? { kind: group.kind } : {}),
     ...(group.label2 !== undefined ? { label2: group.label2 } : {}),
     ...(group.tooltip !== undefined ? { tooltip: group.tooltip } : {}),
     ...(group.parentId !== undefined ? { parentId: group.parentId } : {}),
@@ -477,6 +517,8 @@ function cloneGroup(group: GraphGroup): PatchGroup {
     ...(group.y !== undefined ? { y: group.y } : {}),
     ...(group.w !== undefined ? { w: group.w } : {}),
     ...(group.h !== undefined ? { h: group.h } : {}),
+    ...(group.pose !== undefined ? { pose: clonePose(group.pose) } : {}),
+    ...(group.size3 !== undefined ? { size3: cloneSize3(group.size3) } : {}),
     ...(group.angle !== undefined ? { angle: group.angle } : {}),
     ...(group.angleAnchor !== undefined
       ? { angleAnchor: { u: group.angleAnchor.u, v: group.angleAnchor.v } }

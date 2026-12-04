@@ -49,4 +49,9 @@ export { MoveShapeNodeVertexInteraction } from './move-shape-node-vertex.ts'
 export { ResizeNodeInteraction } from './resize-node.ts'
 export { RotateElementInteraction } from './rotate-element.ts'
 export { PanZoomInteraction } from './pan-zoom.ts'
+export {
+  OrbitCameraInteraction,
+  DEFAULT_CAMERA3,
+  type OrbitCameraHost,
+} from './orbit-camera.ts'
 export { SelectActivateInteraction } from './select-activate.ts'

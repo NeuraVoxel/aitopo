@@ -23,3 +23,6 @@ export {
   type DebugElementBounds,
   type DebugOrientedPart,
 } from './debug-bounds.ts'
+
+// WebGL lives under `./webgl` — import that path (or package export `./webgl`)
+// so the default entry does not require the optional `three` peer.

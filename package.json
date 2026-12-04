@@ -11,6 +11,10 @@
       "types": "./lib/types/index.d.ts",
       "default": "./lib/types/index.js"
     },
+    "./webgl": {
+      "types": "./lib/types/render/webgl/index.d.ts",
+      "default": "./lib/types/render/webgl/index.js"
+    },
     "./src/*": "./src/*",
     "./package.json": "./package.json"
   },
@@ -54,11 +58,20 @@
     "oxlint": "1.76.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "three": "^0.180.0",
     "tsx": "^4.22.4",
     "typescript": "~5.8.2",
     "vite": "^6.3.5",
     "vitest": "^4.1.8",
     "ws": "^8.21.3"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "peerDependencies": {
+    "three": "^0.170.0 || ^0.171.0 || ^0.172.0 || ^0.173.0 || ^0.174.0 || ^0.175.0 || ^0.180.0 || ^0.181.0"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    }
+  }
 }

@@ -25,6 +25,7 @@ import type { GraphEvent } from '../protocol/events.ts'
 import type { GraphPatch } from '../protocol/patch.ts'
 import { graphPatchSchema } from '../protocol/schema.ts'
 import type {
+  GraphCamera3,
   GraphDocument,
   GraphEdge,
   GraphGroup,
@@ -59,6 +60,12 @@ import {
   type OverlayChrome,
 } from '../interaction/index.ts'
 import { layoutFlowColumns, layoutGrid } from '../layout/index.ts'
+import {
+  installGeometric2dDefaults,
+  installGeometric3dDefaults,
+  PresentationRegistry,
+  type RenderMode,
+} from '../presentation/index.ts'
 import { DirtyAccumulator, MAX_PARTIAL_DIRTY_ABSORBS } from './dirty.ts'
 import { DIRTY_SEED_AA_GROW } from './paint-pad.ts'
 import { GestureEditor } from './gesture-editor.ts'
@@ -115,6 +122,16 @@ export interface NetworkOptions {
     readonly overlay: HTMLCanvasElement
     readonly debugPaintRects: boolean
   }) => Renderer
+  /**
+   * Build the WebGL (3D) paint backend. Required for {@link Network.setRenderMode}
+   * `'3d'`. Hosts typically pass `createWebGLRenderer` from `src/render/webgl`
+   * (optional `three` peer) so Network never statically imports three.
+   */
+  readonly createWebGLRenderer?: (canvases: {
+    readonly root: HTMLCanvasElement
+    readonly overlay: HTMLCanvasElement
+    readonly debugPaintRects: boolean
+  }) => Renderer
 }
 
 /**
@@ -140,6 +157,16 @@ export function resolveRenderer(
   })
 }
 
+/** Fail loud when a 3D renderer cannot pick document ids. */
+function assertWebGLHitAdapter(renderer: Renderer): void {
+  const hit = (renderer as { hitTestScreen3d?: unknown }).hitTestScreen3d
+  if (typeof hit !== 'function') {
+    throw new Error(
+      '3d HitAdapter missing; WebGL renderer must implement hitTestScreen3d',
+    )
+  }
+}
+
 /**
  * Host-facing Network: Document/Patch API + Canvas mount.
  */
@@ -154,6 +181,7 @@ export class Network {
   private readonly gestures: GestureEditor
   private view: HTMLDivElement | null = null
   private rootCanvas: HTMLCanvasElement | null = null
+  private overlayCanvas: HTMLCanvasElement | null = null
   private renderer: Renderer | null = null
   private hudEl: HTMLDivElement | null = null
   private rafId = 0
@@ -184,6 +212,17 @@ export class Network {
    * exit and restored on a later enter of the same path.
    */
   private readonly cameraByPath = new Map<string, GraphViewport>()
+  /** Kind → Presenter table; geometric 2D defaults installed at construct. */
+  private readonly presentationRegistry = new PresentationRegistry()
+  /** Active paint dimension; `'3d'` requires Chunk 3 WebGL backend. */
+  private renderMode: RenderMode = '2d'
+  /** Session 3D camera (optional doc.camera3 seeded on load). */
+  private camera3: GraphCamera3 = {
+    position: { x: 0, y: -800, z: 600 },
+    target: { x: 0, y: 0, z: 0 },
+    up: { x: 0, y: 0, z: 1 },
+    fov: 50,
+  }
 
   constructor(options: NetworkOptions = {}) {
     this.options = options
@@ -194,6 +233,8 @@ export class Network {
       options.minZoom ?? MIN_ZOOM,
       options.maxZoom ?? MAX_ZOOM,
     )
+    installGeometric2dDefaults(this.presentationRegistry)
+    installGeometric3dDefaults(this.presentationRegistry)
     this.chrome = new OverlayChromeRegistry(() => {
       this.requestOverlayPaint()
     })
@@ -211,6 +252,114 @@ export class Network {
         this.emit(event)
       },
     })
+  }
+
+  /** Presentation registry owned by this Network (geometric 2D defaults installed). */
+  getPresentationRegistry(): PresentationRegistry {
+    return this.presentationRegistry
+  }
+
+  /** Current render mode (`'2d'` until a 3D backend is available). */
+  getRenderMode(): RenderMode {
+    return this.renderMode
+  }
+
+  /** Session {@link GraphCamera3} for OrbitCameraInteraction / WebGL framing. */
+  getCamera3(): GraphCamera3 {
+    return this.camera3
+  }
+
+  /** Replace session camera3 and schedule a scene paint. */
+  setCamera3(camera: GraphCamera3): void {
+    this.camera3 = camera
+    this.scheduleScenePaint()
+  }
+
+  /**
+   * Switch paint dimension without reloading the document.
+   * `'3d'` requires {@link NetworkOptions.createWebGLRenderer} (fail loud otherwise).
+   */
+  setRenderMode(mode: RenderMode): void {
+    if (mode === this.renderMode) return
+    if (mode === '3d' && this.options.createWebGLRenderer === undefined) {
+      throw new Error(
+        '3d backend is not available; pass NetworkOptions.createWebGLRenderer (e.g. from render/webgl)',
+      )
+    }
+    const previous = this.renderMode
+    this.renderMode = mode
+    if (this.rootCanvas === null || this.view === null) return
+    try {
+      this.rebuildRendererForMode()
+    } catch (err) {
+      this.renderMode = previous
+      throw err
+    }
+    this.dirty.markAll()
+    this.scheduleScenePaint()
+  }
+
+  /**
+   * Dispose current renderer and build the backend for {@link renderMode}.
+   * Replaces stage canvases: a canvas that already has a 2D context cannot
+   * acquire WebGL (and vice versa) — browsers return null / throw.
+   */
+  private rebuildRendererForMode(): void {
+    if (this.rootCanvas === null || this.overlayCanvas === null || this.view === null) {
+      throw new Error('Network.setRenderMode: canvases missing (mount first or wait until mounted)')
+    }
+    const current = this.renderer as (Renderer & { dispose?: () => void }) | null
+    if (current?.dispose !== undefined) {
+      current.dispose()
+    }
+    this.renderer = null
+    const { root, overlay } = this.replaceStageCanvases()
+    const canvases = {
+      root,
+      overlay,
+      debugPaintRects: this.debugPaintRects,
+    }
+    if (this.renderMode === '3d') {
+      const create = this.options.createWebGLRenderer
+      if (create === undefined) {
+        throw new Error(
+          '3d backend is not available; pass NetworkOptions.createWebGLRenderer',
+        )
+      }
+      const next = create(canvases)
+      assertWebGLHitAdapter(next)
+      this.renderer = next
+    } else {
+      this.renderer = resolveRenderer(this.options, canvases)
+    }
+    this.syncSize()
+  }
+
+  /** Swap root/overlay for a fresh pair so context type can change with mode. */
+  private replaceStageCanvases(): {
+    readonly root: HTMLCanvasElement
+    readonly overlay: HTMLCanvasElement
+  } {
+    const view = this.view
+    const oldRoot = this.rootCanvas
+    const oldOverlay = this.overlayCanvas
+    if (view === null || oldRoot === null || oldOverlay === null) {
+      throw new Error('Network.replaceStageCanvases: stage not mounted')
+    }
+    const root = document.createElement('canvas')
+    const overlay = document.createElement('canvas')
+    for (const canvas of [root, overlay]) {
+      canvas.style.position = 'absolute'
+      canvas.style.inset = '0'
+      canvas.style.width = '100%'
+      canvas.style.height = '100%'
+    }
+    overlay.style.pointerEvents = 'none'
+    oldRoot.replaceWith(root)
+    oldOverlay.replaceWith(overlay)
+    this.rootCanvas = root
+    this.overlayCanvas = overlay
+    return { root, overlay }
   }
 
   /**
@@ -244,6 +393,10 @@ export class Network {
     this.views.validateDirty(this.scene)
     const cam = this.scene.camera
     this.viewport.setCamera(cam)
+    const docCamera3 = this.scene.toJSON().camera3
+    if (docCamera3 !== undefined) {
+      this.camera3 = docCamera3
+    }
     // Consume scene load invalidateAll — Network.dirty already markAll for paint.
     // Leaving the scene flag set would force the first apply() into markAll and
     // skip per-element old/new rect capture (breaks partial dirty after load).
@@ -508,11 +661,28 @@ export class Network {
     parent.appendChild(view)
     this.view = view
     this.rootCanvas = root
-    this.renderer = resolveRenderer(this.options, {
-      root,
-      overlay,
-      debugPaintRects: this.options.debugPaintRects === true,
-    })
+    this.overlayCanvas = overlay
+    if (this.renderMode === '3d') {
+      const create = this.options.createWebGLRenderer
+      if (create === undefined) {
+        throw new Error(
+          '3d backend is not available; pass NetworkOptions.createWebGLRenderer',
+        )
+      }
+      const next = create({
+        root,
+        overlay,
+        debugPaintRects: this.options.debugPaintRects === true,
+      })
+      assertWebGLHitAdapter(next)
+      this.renderer = next
+    } else {
+      this.renderer = resolveRenderer(this.options, {
+        root,
+        overlay,
+        debugPaintRects: this.options.debugPaintRects === true,
+      })
+    }
     this.syncSize()
     this.resizeObserver = new ResizeObserver(() => {
       this.syncSize()
@@ -547,6 +717,7 @@ export class Network {
     this.view?.remove()
     this.view = null
     this.rootCanvas = null
+    this.overlayCanvas = null
     this.renderer = null
   }
 
@@ -731,6 +902,22 @@ export class Network {
    * Edge labels / alarms (union attachments) are hittable like twaver link attachments.
    */
   hitTestScreen(screenX: number, screenY: number): { id: string; kind: HitKind } | undefined {
+    if (this.renderMode === '3d') {
+      const renderer = this.renderer as
+        | (Renderer & {
+          hitTestScreen3d?: (
+            sx: number,
+            sy: number,
+          ) => { id: string; kind: string } | null
+        })
+        | null
+      if (renderer?.hitTestScreen3d === undefined) {
+        throw new Error('3d HitAdapter missing; WebGL renderer must implement hitTestScreen3d')
+      }
+      const hit = renderer.hitTestScreen3d(screenX, screenY)
+      if (hit === null) return undefined
+      return { id: hit.id, kind: hit.kind as HitKind }
+    }
     const world = this.viewport.screenToWorld({ x: screenX, y: screenY })
     const zoom = this.viewport.state.zoom
     this.views.validateDirty(this.scene)
@@ -1640,6 +1827,10 @@ export class Network {
     this.needsOverlayPaint = false
     this.views.validateDirty(this.scene, { flowPhase: this.flowPhase })
     const cam = this.viewport.state
+    if (this.renderMode === '3d') {
+      const gl = renderer as Renderer & { setCamera3?: (c: GraphCamera3) => void }
+      gl.setCamera3?.(this.camera3)
+    }
 
     try {
       if (paintScene) {

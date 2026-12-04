@@ -43,6 +43,34 @@ export interface GraphViewport {
   readonly zoom: number
 }
 
+/**
+ * World pose; angles in degrees (match GraphNode.angle).
+ * `x`/`y`/`z` required when `pose` is present. Omitted `yaw`/`pitch`/`roll` ≡ `0`.
+ */
+export interface GraphPose {
+  readonly x: number
+  readonly y: number
+  readonly z: number
+  readonly yaw?: number
+  readonly pitch?: number
+  readonly roll?: number
+}
+
+/** 3D box extents in world units. Omitted → derive from `w`/`h` + default depth (`h ?? 50`). */
+export interface GraphSize3 {
+  readonly w: number
+  readonly h: number
+  readonly d: number
+}
+
+/** Optional 3D camera snapshot on the document (per-mode session caches may mirror). */
+export interface GraphCamera3 {
+  readonly position: { readonly x: number; readonly y: number; readonly z: number }
+  readonly target: { readonly x: number; readonly y: number; readonly z: number }
+  readonly up?: { readonly x: number; readonly y: number; readonly z: number } // default +Y
+  readonly fov?: number // degrees; default 50
+}
+
 /** Fixed attachment anchor relative to the node/group body (free offsets later). */
 export type AttachmentPosition =
   | 'top'
@@ -199,8 +227,18 @@ export interface GraphNode {
    */
   readonly h?: number
   /**
+   * World pose for 3D Presenters. Omitted ≡ 2D-only placement (`x`/`y` + z=0 fallback).
+   * When present, writers keep `x`/`y` mirrored to `pose.x`/`pose.y` (apply normalizes).
+   */
+  readonly pose?: GraphPose
+  /**
+   * 3D box extents. Omitted → derive from `w`/`h` + default depth (`h ?? 50`).
+   */
+  readonly size3?: GraphSize3
+  /**
    * Body rotation in degrees about {@link angleAnchor}. Omitted ≡ `0`.
    * Writers normalize into `[0, 360)`.
+   * Independent of {@link GraphPose.yaw} in v1.
    */
   readonly angle?: number
   /** Relative pivot in original body bounds. Omitted ≡ center. */
@@ -687,6 +725,10 @@ export interface GraphShapeNode {
 export interface GraphGroup {
   readonly id: string
   readonly label: string
+  /**
+   * Presenter lookup key (with mode). Omitted → `"group"` geometric default.
+   */
+  readonly kind?: string
   /** Secondary label (Label2Attachment). */
   readonly label2?: string
   /** TooltipAttachment text when set. */
@@ -720,6 +762,15 @@ export interface GraphGroup {
    * Expand/collapse gestures do not overwrite this; set via document or `updateGroup` `{ h }`.
    */
   readonly h?: number
+  /**
+   * World pose for 3D Presenters. Omitted ≡ 2D-only placement.
+   * When present, writers keep `x`/`y` mirrored to `pose.x`/`pose.y`.
+   */
+  readonly pose?: GraphPose
+  /**
+   * 3D box extents. Omitted → derive from `w`/`h` + default depth.
+   */
+  readonly size3?: GraphSize3
   /** Band rotation degrees about {@link angleAnchor}. Omitted ≡ `0`. */
   readonly angle?: number
   /** Relative pivot in original band bounds. Omitted ≡ center. */
@@ -770,4 +821,8 @@ export interface GraphDocument {
   readonly shapeNodes?: readonly GraphShapeNode[]
   readonly networks?: Readonly<Record<string, GraphDocument>>
   readonly viewport?: GraphViewport
+  /**
+   * Optional 3D camera. Omitted ≡ no persisted 3D camera (hosts may keep a session cache).
+   */
+  readonly camera3?: GraphCamera3
 }

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>THROWAWAY · aitopo 2D / 3D Presenters</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #0f172a;
+        color: #e2e8f0;
+        font: 13px/1.45 ui-sans-serif, system-ui, sans-serif;
+      }
+      #banner {
+        position: fixed;
+        z-index: 2;
+        top: 10px;
+        left: 12px;
+        max-width: 420px;
+        padding: 8px 10px;
+        border: 1px solid #334155;
+        background: rgba(15, 23, 42, 0.92);
+        border-radius: 4px;
+      }
+      #banner strong {
+        color: #38bdf8;
+      }
+      #controls {
+        position: fixed;
+        z-index: 2;
+        top: 10px;
+        right: 12px;
+        display: flex;
+        gap: 8px;
+        padding: 8px;
+        border: 1px solid #334155;
+        background: rgba(15, 23, 42, 0.92);
+        border-radius: 4px;
+      }
+      #controls button {
+        appearance: none;
+        border: 1px solid #475569;
+        background: #1e293b;
+        color: #e2e8f0;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font: inherit;
+      }
+      #controls button.active {
+        border-color: #38bdf8;
+        color: #38bdf8;
+      }
+      #controls button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      #view {
+        position: absolute;
+        inset: 0;
+      }
+      #hud {
+        position: fixed;
+        z-index: 2;
+        bottom: 12px;
+        left: 12px;
+        padding: 6px 10px;
+        border: 1px solid #334155;
+        background: rgba(15, 23, 42, 0.9);
+        border-radius: 4px;
+        color: #94a3b8;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="banner">
+      <strong>THROWAWAY</strong> · aitopo RenderMode spike<br />
+      Same GraphDocument · Presenter installAdas · WebGL Cubes in 3D
+    </div>
+    <div id="controls">
+      <button type="button" id="mode-2d" class="active">2D</button>
+      <button type="button" id="mode-3d">3D</button>
+    </div>
+    <div id="view"></div>
+    <div id="hud">mode · —</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

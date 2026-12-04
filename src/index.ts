@@ -14,6 +14,7 @@ export type {
   EdgeRoute,
   EdgeShapeKind,
   GraphAngleAnchor,
+  GraphCamera3,
   GraphChromeStyle,
   GraphDocument,
   GraphEdge,
@@ -27,9 +28,11 @@ export type {
   GraphNodeStyle,
   GraphPath,
   GraphPathStyle,
+  GraphPose,
   GraphShadowStyle,
   GraphShapeNode,
   GraphShapeNodeStyle,
+  GraphSize3,
   GraphTextStyle,
   GraphViewport,
   GraphEvent,
@@ -52,6 +55,21 @@ export { GraphScene } from './model/index.ts'
 export { Network, Viewport, contentBounds, MIN_ZOOM, MAX_ZOOM } from './network/index.ts'
 export { Canvas2DRenderer } from './render/index.ts'
 export type { Renderer, ViewportState } from './render/index.ts'
+export {
+  PresentationRegistry,
+  installGeometric2dDefaults,
+  presenterKeyForEdge,
+  presenterKeyForGroup,
+  presenterKeyForNode,
+} from './presentation/index.ts'
+export type {
+  BaseKind,
+  HitResult,
+  MissingPresenterInfo,
+  Presenter,
+  PresentationRegistryOptions,
+  RenderMode,
+} from './presentation/index.ts'
 export { getIcon, registerIcon } from './ui/attachment/icon-registry.ts'
 export type { IconDefinition } from './ui/attachment/icon-registry.ts'
 export {
@@ -79,6 +97,8 @@ export {
   ResizeNodeInteraction,
   RotateElementInteraction,
   PanZoomInteraction,
+  OrbitCameraInteraction,
+  DEFAULT_CAMERA3,
   SelectActivateInteraction,
   type CreateEdgeInteractionOptions,
   type CreatePathInteractionOptions,
@@ -95,6 +115,7 @@ export {
   type InteractionQueryHost,
   type InteractionSelectionHost,
   type MoveNodeInteractionOptions,
+  type OrbitCameraHost,
   type OverlayChrome,
 } from './interaction/index.ts'
 export { layoutGrid, layoutFlowColumns } from './layout/index.ts'
