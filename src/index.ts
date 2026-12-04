@@ -58,6 +58,8 @@ export type { Renderer, ViewportState } from './render/index.ts'
 export {
   PresentationRegistry,
   installGeometric2dDefaults,
+  installGeometric3dDefaults,
+  installGeometricWebglDefaults,
   presenterKeyForEdge,
   presenterKeyForGroup,
   presenterKeyForNode,

@@ -8,7 +8,7 @@ aitopo 是 Canvas2D 拓扑引擎（`GraphDocument` / Patch / Scene / Views / `Re
 
 ## Decision
 
-落地 **单一 `GraphDocument` 真源**、**`Network.setRenderMode('2d' | '3d')`**、**`PresentationRegistry`**（几何默认 + 业务 `type`/`kind` 覆盖）、加法字段 **`pose` / `size3` / `camera3`**、经可选 peer **`three`** 的 WebGL（`src/render/webgl/`，包导出 `./webgl`），以及 `experiments/adas-presenters/` 中的 ADAS `install*` 范例。
+落地 **单一 `GraphDocument` 真源**、**`Network.setRenderMode('2d' | '3d')`**、**`PresentationRegistry`**（几何默认 + 业务 `type`/`kind` 覆盖）、加法字段 **`pose` / `size3` / `camera3`**、经可选 peer **`three`** 的 WebGL（`src/render/webgl/`，包导出 `./webgl`），以及 `demo/lib/install-adas.ts` 中的 ADAS `install*` 范例（WebGL catalog 样本）。
 
 ### 分层栈
 
@@ -27,7 +27,7 @@ aitopo 是 Canvas2D 拓扑引擎（`GraphDocument` / Patch / Scene / Views / `Re
 - 3D 拾取：WebGL renderer 的 `hitTestScreen3d`（缺失则失败要响）。
 - Pose 同步：patch `pose` 镜像 `x/y`；已有 pose 时 patch `x/y` 更新 `pose.x/y`；`pose: null` 清除。
 - 轨道相机：`OrbitCameraInteraction` + session `getCamera3` / `setCamera3`（load 时可用文档 `camera3` 播种）。
-- ADAS：`experiments/adas-presenters` 的 `installAdas(network)` 注册 vehicle/lane 覆盖。
+- ADAS：`demo/lib/install-adas.ts` 的 `installAdas(network)` 注册 vehicle/lane 覆盖（WebGL demo 分组）。
 
 ### Implementation plan
 
@@ -49,7 +49,8 @@ aitopo 是 Canvas2D 拓扑引擎（`GraphDocument` / Patch / Scene / Views / `Re
 - mode 切换时自动替换 PanZoom ↔ Orbit 仍由宿主组合（已导出 `OrbitCameraInteraction`）。
 - Path / ShapeNode 的 3D 绘制延后（WebGLRenderer v1 为 no-op）。
 - 与 Canvas2D 性能 Waves J–M / Wave N 正交。
-- 正式 ADAS 包落地后可删除或升格 `experiments/adas-presenters/`。
+- WebGL 渐进样本位于 `demo/samples/webgl/`；旧 `experiments/adas-presenters/` spike 仅保留 README 指针。
+- 产品形态、协议/Presenter 硬线、3D 保真度档位（G/B/E）与双模后端目标（统一 WebGL + 投影；Canvas2D 仅纯 2D 宿主）锁定于 [可行性与边界](2026-12-04-dual-render-feasibility-bounds.zh.md)。本笔记中的 Canvas2DRenderer ↔ WebGLRenderer 互换对双模宿主仅为**过渡**；目标 Runtime 见 [统一 WebGL Runtime](2026-12-04-unified-webgl-runtime.zh.md)。
 
 ## Testing
 

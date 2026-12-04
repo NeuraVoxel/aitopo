@@ -1,4 +1,0 @@
-# Isolate this throwaway app from the repo root workspace.
-packages: []
-allowBuilds:
-  esbuild: true

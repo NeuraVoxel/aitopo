@@ -9,6 +9,7 @@ export interface SampleNavProps {
 
 const GROUP_ORDER: readonly DemoSampleGroupId[] = [
   'elements',
+  'webgl',
   'adas',
   'agents',
   'dsh',
@@ -18,6 +19,7 @@ const GROUP_ORDER: readonly DemoSampleGroupId[] = [
 
 const GROUP_LABEL: Record<DemoSampleGroupId, string> = {
   elements: 'Elements',
+  webgl: 'WebGL',
   agents: 'Agents',
   dsh: 'DeepSeek Harness',
   flows: 'WorkFlow',

@@ -25,6 +25,7 @@ import { flowStateSample } from './flows/state.ts'
 import { flowSwimlaneSample } from './flows/swimlane.ts'
 import { helloWorldSample } from './elements/hello-world.ts'
 import { perfGridSample } from './elements/perf-grid.ts'
+import { webglSamples } from './webgl/index.ts'
 import type { DemoSample } from './types.ts'
 
 export type { DemoSample, DemoSampleGroupId } from './types.ts'
@@ -42,6 +43,7 @@ const SAMPLES: readonly DemoSample[] = [
   alarmSample,
   subnetworkSample,
   perfGridSample,
+  ...webglSamples,
   ...adasSamples,
   codeAgentsSample,
   subagentSample,

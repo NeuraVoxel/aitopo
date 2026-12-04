@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import {
   Network,
+  OrbitCameraInteraction,
   PatchHistory,
   parseDocument,
   type GraphDocument,
   type GraphPatch,
+  type RenderMode,
 } from '../../src/index.ts'
+import { createWebGLRenderer, createWebGLRuntime } from '../../src/render/webgl/index.ts'
+import * as THREE from 'three'
 import { DEFAULT_SAMPLE_ID, getSample } from '../samples/registry.ts'
 import { buildInteractions, type DemoMode } from '../lib/interactions.ts'
 import {
@@ -32,11 +36,16 @@ export interface NetworkDemoApi {
   adasTheme: AdasThemeId
   /** True when the loaded sample is in the ADAS group (theme toggle visible). */
   adasThemeControls: boolean
+  /** True when sample uses WebGLRuntime (projection chrome visible). */
+  webglProjectionControls: boolean
+  /** Current render mode for WebGL samples (`2d`=ortho, `3d`=perspective). */
+  webglRenderMode: RenderMode
   setSampleId: (id: string) => void
   setMode: (mode: DemoMode) => void
   setDebug: (value: boolean) => void
   setExpandPartialDirty: (value: boolean) => void
   setAdasThemeId: (id: AdasThemeId) => void
+  setWebglRenderMode: (mode: RenderMode) => void
   undo: () => void
   redo: () => void
   applyPatch: (patch: GraphPatch) => void
@@ -96,10 +105,12 @@ export function useNetworkDemo(): NetworkDemoApi {
   const [debug, setDebugState] = useState(false)
   const [expandPartialDirty, setExpandPartialDirtyState] = useState(true)
   const [adasTheme, setAdasThemeState] = useState<AdasThemeId>(() => getAdasTheme())
+  const [webglRenderMode, setWebglRenderModeState] = useState<RenderMode>('2d')
   const [status, setStatus] = useState('')
   const [selectedIds, setSelectedIds] = useState<readonly string[]>([])
   const [canUndo, setCanUndo] = useState(false)
   const [canRedo, setCanRedo] = useState(false)
+  const orbitDisposerRef = useRef<(() => void) | null>(null)
 
   debugRef.current = debug
   expandPartialDirtyRef.current = expandPartialDirty
@@ -137,10 +148,25 @@ export function useNetworkDemo(): NetworkDemoApi {
       setExpandPartialDirtyState(expandDirty)
     }
 
+    const useWebgl = sample.paintBackend === 'webgl'
     const network = new Network({
       debugPaintRects: debugRef.current,
       expandPartialDirty: expandDirty,
       interactions: buildInteractions(mode),
+      ...(useWebgl
+        ? {
+            createWebGLRenderer,
+            createWebGLRuntime: (canvases: {
+              readonly root: HTMLCanvasElement
+              readonly overlay: HTMLCanvasElement
+              readonly debugPaintRects: boolean
+            }) =>
+              createWebGLRuntime({
+                canvas: canvases.root,
+                three: THREE,
+              }),
+          }
+        : {}),
     })
     network.mount(host)
 
@@ -198,10 +224,36 @@ export function useNetworkDemo(): NetworkDemoApi {
     if (sample.defaultLayout !== undefined) {
       network.layout(sample.defaultLayout)
     }
+
+    let sampleDisposer: (() => void) | void
+    if (sample.onMountNetwork !== undefined) {
+      sampleDisposer = sample.onMountNetwork(network)
+    }
+
+    if (useWebgl) {
+      try {
+        network.setRenderMode(webglRenderMode)
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err)
+        setStatus(`${sample.title} · WebGL failed · ${message}`)
+      }
+      orbitDisposerRef.current?.()
+      orbitDisposerRef.current = null
+      if (webglRenderMode === '3d') {
+        orbitDisposerRef.current = new OrbitCameraInteraction().attach(network)
+      }
+      const projectionLabel =
+        network.getWebGLRuntime()?.getProjection() ??
+        (webglRenderMode === '2d' ? 'ortho' : 'perspective')
+      setStatus(
+        `${sample.title} · WebGL · ${projectionLabel} · ${MODE_STATUS[mode]}`,
+      )
+    } else {
+      setStatus(`${sample.title} · ${MODE_STATUS[mode]}`)
+    }
     networkRef.current = network
     clearHistoryFlags()
     setSelectedIds([...network.getSelectedIds()])
-    setStatus(`${sample.title} · ${MODE_STATUS[mode]}`)
     fitNetwork(network)
 
     let fittedOnSize = false
@@ -267,11 +319,35 @@ export function useNetworkDemo(): NetworkDemoApi {
       resize.disconnect()
       window.removeEventListener('keydown', onKeyDown)
       unsub()
+      if (typeof sampleDisposer === 'function') sampleDisposer()
+      orbitDisposerRef.current?.()
+      orbitDisposerRef.current = null
       network.destroy()
       networkRef.current = null
       historyRef.current = null
     }
   }, [sampleId, mode, adasTheme, syncHistoryFlags, clearHistoryFlags])
+
+  // Projection toggle for WebGL samples — in-place, no remount.
+  useEffect(() => {
+    const network = networkRef.current
+    const sample = getSample(sampleId)
+    if (network === null || sample?.paintBackend !== 'webgl') return
+    try {
+      network.setRenderMode(webglRenderMode)
+    } catch {
+      return
+    }
+    orbitDisposerRef.current?.()
+    orbitDisposerRef.current = null
+    if (webglRenderMode === '3d') {
+      orbitDisposerRef.current = new OrbitCameraInteraction().attach(network)
+    }
+    const projectionLabel =
+      network.getWebGLRuntime()?.getProjection() ??
+      (webglRenderMode === '2d' ? 'ortho' : 'perspective')
+    setStatus(`${sample.title} · WebGL · ${projectionLabel} · ${MODE_STATUS[mode]}`)
+  }, [webglRenderMode, sampleId, mode])
 
   useEffect(() => {
     networkRef.current?.setDebugPaintRects(debug)
@@ -350,6 +426,7 @@ export function useNetworkDemo(): NetworkDemoApi {
       setStatus(`Reserved: ${sample.title}`)
       return
     }
+    setWebglRenderModeState('2d')
     setSampleIdState(id)
   }, [])
 
@@ -414,7 +491,13 @@ export function useNetworkDemo(): NetworkDemoApi {
 
   const getNetwork = useCallback(() => networkRef.current, [])
 
-  const adasThemeControls = getSample(sampleId)?.group === 'adas'
+  const activeSample = getSample(sampleId)
+  const adasThemeControls = activeSample?.group === 'adas'
+  const webglProjectionControls = activeSample?.paintBackend === 'webgl'
+
+  const setWebglRenderMode = useCallback((next: RenderMode) => {
+    setWebglRenderModeState(next)
+  }, [])
 
   return {
     stageRef,
@@ -428,11 +511,14 @@ export function useNetworkDemo(): NetworkDemoApi {
     canRedo,
     adasTheme,
     adasThemeControls,
+    webglProjectionControls,
+    webglRenderMode,
     setSampleId,
     setMode,
     setDebug,
     setExpandPartialDirty,
     setAdasThemeId,
+    setWebglRenderMode,
     undo,
     redo,
     applyPatch,

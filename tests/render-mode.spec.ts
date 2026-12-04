@@ -102,6 +102,56 @@ describe('Network render mode + PresentationRegistry', () => {
     expect(createWebGLRenderer).not.toHaveBeenCalled()
   })
 
+  it('createWebGLRuntime: setRenderMode only switches projection (no Canvas2D)', async () => {
+    const THREE = await import('three')
+    const { createWebGLRuntime: createRuntime } = await import(
+      '../src/render/webgl/runtime/create-webgl-runtime.ts'
+    )
+    const parent = document.createElement('div')
+    Object.defineProperty(parent, 'clientWidth', { value: 200 })
+    Object.defineProperty(parent, 'clientHeight', { value: 150 })
+    document.body.appendChild(parent)
+
+    const createRenderer = vi.fn(() => stubWebGLRenderer())
+    const createWebGLRuntime = vi.fn(
+      (canvases: {
+        readonly root: HTMLCanvasElement
+        readonly overlay: HTMLCanvasElement
+        readonly debugPaintRects: boolean
+      }) =>
+        createRuntime({
+          canvas: canvases.root,
+          three: THREE,
+          stubHitId: null,
+        }),
+    )
+
+    const network = new Network({
+      defaultInteractions: false,
+      createRenderer,
+      createWebGLRuntime,
+      viewStatsVisible: false,
+    })
+    network.mount(parent)
+    expect(createWebGLRuntime).toHaveBeenCalledTimes(1)
+    expect(createRenderer).not.toHaveBeenCalled()
+    expect(network.getWebGLRuntime()?.getProjection()).toBe('ortho')
+
+    network.setRenderMode('3d')
+    expect(network.getRenderMode()).toBe('3d')
+    expect(network.getWebGLRuntime()?.getProjection()).toBe('perspective')
+    expect(createRenderer).not.toHaveBeenCalled()
+    expect(createWebGLRuntime).toHaveBeenCalledTimes(1)
+
+    network.setRenderMode('2d')
+    expect(network.getRenderMode()).toBe('2d')
+    expect(network.getWebGLRuntime()?.getProjection()).toBe('ortho')
+    expect(createRenderer).not.toHaveBeenCalled()
+
+    network.destroy()
+    parent.remove()
+  })
+
   it('setRenderMode round-trips 2d → 3d → 2d after mount with injected factory', () => {
     const parent = document.createElement('div')
     Object.defineProperty(parent, 'clientWidth', { value: 200 })

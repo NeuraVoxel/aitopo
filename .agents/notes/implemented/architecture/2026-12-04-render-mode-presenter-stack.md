@@ -8,7 +8,7 @@ aitopo is a Canvas2D topology engine (`GraphDocument` / Patch / Scene / Views / 
 
 ## Decision
 
-Ship **one `GraphDocument` as source of truth** with **`Network.setRenderMode('2d' | '3d')`**, a **`PresentationRegistry`** (geometric defaults + business `type`/`kind` overrides), additive **`pose` / `size3` / `camera3`**, WebGL via optional peer **`three`** behind `src/render/webgl/` (package export `./webgl`), and an ADAS `install*` exemplar under `experiments/adas-presenters/`.
+Ship **one `GraphDocument` as source of truth** with **`Network.setRenderMode('2d' | '3d')`**, a **`PresentationRegistry`** (geometric defaults + business `type`/`kind` overrides), additive **`pose` / `size3` / `camera3`**, WebGL via optional peer **`three`** behind `src/render/webgl/` (package export `./webgl`), and an ADAS `install*` exemplar under `demo/lib/install-adas.ts` (WebGL catalog samples).
 
 ### Layer stack
 
@@ -27,7 +27,7 @@ Geometry backends       Canvas2DRenderer  |  WebGLRenderer (Cube / line / band)
 - 3D pick: `hitTestScreen3d` on the WebGL renderer (fail loud if missing).
 - Pose sync: patch `pose` mirrors `x/y`; patch `x/y` updates existing `pose.x/y`; `pose: null` clears.
 - Orbit: `OrbitCameraInteraction` + session `getCamera3` / `setCamera3` (doc `camera3` seeds on load).
-- ADAS: `experiments/adas-presenters` `installAdas(network)` registers vehicle/lane overrides.
+- ADAS: `demo/lib/install-adas.ts` `installAdas(network)` registers vehicle/lane overrides (WebGL demo group).
 
 ### Implementation plan
 
@@ -49,7 +49,8 @@ Geometry backends       Canvas2DRenderer  |  WebGLRenderer (Cube / line / band)
 - Auto-swapping PanZoom ↔ Orbit on mode change is host-composed for now (`OrbitCameraInteraction` is exported).
 - Path / ShapeNode 3D draw is deferred (no-op in WebGLRenderer v1).
 - Orthogonal to Canvas2D performance Waves J–M / Wave N.
-- Delete or promote `experiments/adas-presenters/` when a real ADAS package is cut.
+- Progressive WebGL samples live under `demo/samples/webgl/`; the old `experiments/adas-presenters/` spike is a README pointer only.
+- Product shape, protocol/Presenter hard line, 3D fidelity tiers (G/B/E), and the dual-mode backend target (unified WebGL + projection; Canvas2D only for 2D-only hosts) are locked in [feasibility and bounds](2026-12-04-dual-render-feasibility-bounds.md). The Canvas2DRenderer ↔ WebGLRenderer swap in this note is **transitional** for dual-mode hosts; target Runtime is [unified WebGL runtime](2026-12-04-unified-webgl-runtime.md).
 
 ## Testing
 

@@ -1,46 +1,13 @@
-# THROWAWAY · ADAS Presenter + 2D/3D mode spike
+# Retired spike → official WebGL demo catalog
 
-Vite page that loads one `GraphDocument`, calls `installAdas(network)`, and toggles
-`setRenderMode('2d' | '3d')` with the WebGL Cube backend.
+The ADAS Presenter / 2D–3D projection spike now lives in the **demo** host:
 
-- Not the official demo host (`demo/` still owns catalog samples).
-- Must **not** be imported from `src/` or `demo/`.
-- Spec: [Dual render mode Presenter stack](../../.agents/notes/implemented/architecture/2026-12-04-render-mode-presenter-stack.md).
+- Sidebar group **WebGL**
+- Samples: `webgl-hello` … `webgl-adas`, plus datacenter/robot stubs and `webgl-flow-linear`
+- Run: from repo root, `pnpm run demo` (port **5179**), open the WebGL section
 
-## Run
+Install helper: [`demo/lib/install-adas.ts`](../../demo/lib/install-adas.ts)
 
-```sh
-cd experiments/adas-presenters
-pnpm install
-pnpm dev
-```
+Architecture: [unified WebGL runtime](../../.agents/notes/implemented/architecture/2026-12-04-unified-webgl-runtime.md)
 
-Opens on port **5190**. Engine resolves via Vite alias to repo `src/`. `three` is a dependency of this experiment package.
-
-## Controls
-
-- **2D / 3D** — top-right mode toggle (same document; no reload)
-- 2D: default pan/zoom/select/move
-- 3D: WebGL cubes + lines; drag to orbit, wheel to dolly (`OrbitCameraInteraction`)
-
-## WebGL requirements
-
-3D needs a browser with **WebGL enabled** (not sandboxed / `--disable-gpu`).
-If the HUD says `GL_VENDOR = Disabled` or `3D blocked`, open the URL in a normal
-Chrome/Firefox window (not an embedded/simple browser), enable hardware
-acceleration, and check `chrome://gpu`. The Immersive Translate extension error
-in the console is unrelated.
-
-## API surface
-
-```ts
-import { installAdas, createAdasVehicle } from './src/install-adas.ts'
-
-const uninstall = installAdas(network)
-network.setRenderMode('3d') // requires NetworkOptions.createWebGLRenderer
-uninstall()
-```
-
-## Delete when done
-
-Remove this folder once the comparison / Presenter demo is finished (keep the engine note).
+This experiment folder is kept only as a pointer; delete when nothing else references it.

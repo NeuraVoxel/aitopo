@@ -38,6 +38,8 @@ import type {
 import { Canvas2DRenderer } from '../render/canvas2d.ts'
 import type { OverlayRotation, Renderer } from '../render/canvas2d.ts'
 import type { DebugElementBounds } from '../render/debug-bounds.ts'
+import { createRuntimeRendererBridge } from '../render/webgl/runtime/renderer-bridge.ts'
+import type { WebGLRuntime } from '../render/webgl/runtime/types.ts'
 import {
   groupBounds,
   nodeBounds,
@@ -63,6 +65,7 @@ import { layoutFlowColumns, layoutGrid } from '../layout/index.ts'
 import {
   installGeometric2dDefaults,
   installGeometric3dDefaults,
+  installGeometricWebglDefaults,
   PresentationRegistry,
   type RenderMode,
 } from '../presentation/index.ts'
@@ -124,7 +127,8 @@ export interface NetworkOptions {
   }) => Renderer
   /**
    * Build the WebGL (3D) paint backend. Required for {@link Network.setRenderMode}
-   * `'3d'`. Hosts typically pass `createWebGLRenderer` from `src/render/webgl`
+   * `'3d'` when {@link createWebGLRuntime} is omitted (transitional Canvas2D↔WebGL swap).
+   * Hosts typically pass `createWebGLRenderer` from `src/render/webgl`
    * (optional `three` peer) so Network never statically imports three.
    */
   readonly createWebGLRenderer?: (canvases: {
@@ -132,6 +136,16 @@ export interface NetworkOptions {
     readonly overlay: HTMLCanvasElement
     readonly debugPaintRects: boolean
   }) => Renderer
+  /**
+   * Dual-mode target: mount a {@link WebGLRuntime} once. `setRenderMode` then only
+   * switches ortho ↔ perspective (no Canvas2D paint-backend swap). Prefer this over
+   * {@link createWebGLRenderer} for new dual-mode hosts.
+   */
+  readonly createWebGLRuntime?: (canvases: {
+    readonly root: HTMLCanvasElement
+    readonly overlay: HTMLCanvasElement
+    readonly debugPaintRects: boolean
+  }) => WebGLRuntime
 }
 
 /**
@@ -216,6 +230,11 @@ export class Network {
   private readonly presentationRegistry = new PresentationRegistry()
   /** Active paint dimension; `'3d'` requires Chunk 3 WebGL backend. */
   private renderMode: RenderMode = '2d'
+  /**
+   * Dual-mode Runtime (ortho ↔ perspective). When set, mode switch does not
+   * swap Canvas2D ↔ WebGL paint backends.
+   */
+  private webglRuntime: WebGLRuntime | null = null
   /** Session 3D camera (optional doc.camera3 seeded on load). */
   private camera3: GraphCamera3 = {
     position: { x: 0, y: -800, z: 600 },
@@ -235,6 +254,9 @@ export class Network {
     )
     installGeometric2dDefaults(this.presentationRegistry)
     installGeometric3dDefaults(this.presentationRegistry)
+    if (options.createWebGLRuntime !== undefined) {
+      installGeometricWebglDefaults(this.presentationRegistry)
+    }
     this.chrome = new OverlayChromeRegistry(() => {
       this.requestOverlayPaint()
     })
@@ -272,22 +294,32 @@ export class Network {
   /** Replace session camera3 and schedule a scene paint. */
   setCamera3(camera: GraphCamera3): void {
     this.camera3 = camera
+    this.webglRuntime?.setCamera3(camera)
     this.scheduleScenePaint()
   }
 
   /**
-   * Switch paint dimension without reloading the document.
-   * `'3d'` requires {@link NetworkOptions.createWebGLRenderer} (fail loud otherwise).
+   * Switch presentation mode without reloading the document.
+   * With {@link NetworkOptions.createWebGLRuntime}: projection only (ortho ↔ perspective).
+   * Otherwise transitional: swaps Canvas2D ↔ WebGL via {@link NetworkOptions.createWebGLRenderer}.
    */
   setRenderMode(mode: RenderMode): void {
     if (mode === this.renderMode) return
-    if (mode === '3d' && this.options.createWebGLRenderer === undefined) {
+    const hasRuntimeFactory = this.options.createWebGLRuntime !== undefined
+    const hasWebGLFactory = this.options.createWebGLRenderer !== undefined
+    if (mode === '3d' && !hasRuntimeFactory && !hasWebGLFactory) {
       throw new Error(
-        '3d backend is not available; pass NetworkOptions.createWebGLRenderer (e.g. from render/webgl)',
+        '3d backend is not available; pass NetworkOptions.createWebGLRuntime or createWebGLRenderer (e.g. from render/webgl)',
       )
     }
     const previous = this.renderMode
     this.renderMode = mode
+    if (this.webglRuntime !== null) {
+      this.webglRuntime.setProjection(mode === '2d' ? 'ortho' : 'perspective')
+      this.dirty.markAll()
+      this.scheduleScenePaint()
+      return
+    }
     if (this.rootCanvas === null || this.view === null) return
     try {
       this.rebuildRendererForMode()
@@ -297,6 +329,11 @@ export class Network {
     }
     this.dirty.markAll()
     this.scheduleScenePaint()
+  }
+
+  /** Dual-mode Runtime when mounted with {@link NetworkOptions.createWebGLRuntime}. */
+  getWebGLRuntime(): WebGLRuntime | null {
+    return this.webglRuntime
   }
 
   /**
@@ -396,6 +433,10 @@ export class Network {
     const docCamera3 = this.scene.toJSON().camera3
     if (docCamera3 !== undefined) {
       this.camera3 = docCamera3
+    }
+    if (this.webglRuntime !== null) {
+      this.webglRuntime.setCamera3(this.camera3)
+      this.webglRuntime.syncDocument(this.scene.toJSON())
     }
     // Consume scene load invalidateAll — Network.dirty already markAll for paint.
     // Leaving the scene flag set would force the first apply() into markAll and
@@ -662,26 +703,36 @@ export class Network {
     this.view = view
     this.rootCanvas = root
     this.overlayCanvas = overlay
-    if (this.renderMode === '3d') {
+    const mountCanvases = {
+      root,
+      overlay,
+      debugPaintRects: this.options.debugPaintRects === true,
+    }
+    if (this.options.createWebGLRuntime !== undefined) {
+      this.webglRuntime = this.options.createWebGLRuntime(mountCanvases)
+      this.webglRuntime.setProjection(
+        this.renderMode === '2d' ? 'ortho' : 'perspective',
+      )
+      this.webglRuntime.setCamera3(this.camera3)
+      if (this.options.createWebGLRenderer !== undefined) {
+        const next = this.options.createWebGLRenderer(mountCanvases)
+        assertWebGLHitAdapter(next)
+        this.renderer = next
+      } else {
+        this.renderer = createRuntimeRendererBridge(this.webglRuntime)
+      }
+    } else if (this.renderMode === '3d') {
       const create = this.options.createWebGLRenderer
       if (create === undefined) {
         throw new Error(
           '3d backend is not available; pass NetworkOptions.createWebGLRenderer',
         )
       }
-      const next = create({
-        root,
-        overlay,
-        debugPaintRects: this.options.debugPaintRects === true,
-      })
+      const next = create(mountCanvases)
       assertWebGLHitAdapter(next)
       this.renderer = next
     } else {
-      this.renderer = resolveRenderer(this.options, {
-        root,
-        overlay,
-        debugPaintRects: this.options.debugPaintRects === true,
-      })
+      this.renderer = resolveRenderer(this.options, mountCanvases)
     }
     this.syncSize()
     this.resizeObserver = new ResizeObserver(() => {
@@ -718,7 +769,19 @@ export class Network {
     this.view = null
     this.rootCanvas = null
     this.overlayCanvas = null
+    const current = this.renderer as (Renderer & { dispose?: () => void }) | null
+    current?.dispose?.()
     this.renderer = null
+    // When paint uses createWebGLRenderer alongside Runtime, dispose Runtime too.
+    if (this.webglRuntime !== null && current?.dispose === undefined) {
+      this.webglRuntime.dispose()
+    } else if (
+      this.webglRuntime !== null &&
+      this.options.createWebGLRenderer !== undefined
+    ) {
+      this.webglRuntime.dispose()
+    }
+    this.webglRuntime = null
   }
 
   /** Root view element (for interactions). */

@@ -14,3 +14,26 @@ export {
   resolveNodeTransform,
   type WebGLRendererOptions,
 } from './webgl-renderer.ts'
+
+export {
+  createCameraRig,
+  createPickAdapter,
+  createRuntimeRendererBridge,
+  createSceneSync,
+  createWebGLRuntime,
+  createWebGLRuntimeAsync,
+  resolveThreeModule,
+  type CameraRig,
+  type CreateWebGLRuntimeOptions,
+  type PickAdapter,
+  type ProjectionMode,
+  type SceneSync,
+  type ThreeModule,
+  type WebGLRuntime,
+} from './runtime/index.ts'
+
+export {
+  createBoxMesh,
+  AITOPO_ID_KEY,
+  AITOPO_KIND_KEY,
+} from './primitives/box.ts'

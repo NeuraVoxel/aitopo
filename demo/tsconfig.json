@@ -10,6 +10,6 @@
     "sourceMap": false,
     "jsx": "react-jsx"
   },
-  "include": ["./**/*.ts", "./**/*.tsx"],
+  "include": ["./**/*.ts", "./**/*.tsx", "./three-env.d.ts"],
   "exclude": ["./dist"]
 }

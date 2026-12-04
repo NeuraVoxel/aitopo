@@ -23,7 +23,9 @@ declare module 'three' {
   }
 
   export class Scene {
+    readonly children: Object3D[]
     add(...objects: Object3D[]): this
+    remove(...objects: Object3D[]): this
   }
 
   export class Object3D {
@@ -33,6 +35,7 @@ declare module 'three' {
     readonly userData: Record<string, unknown>
     visible: boolean
     readonly up: Vector3
+    parent: Object3D | null
     lookAt(x: number, y: number, z: number): void
   }
 
@@ -44,6 +47,21 @@ declare module 'three' {
   export class PerspectiveCamera extends Camera {
     fov: number
     constructor(fov?: number, aspect?: number, near?: number, far?: number)
+  }
+
+  export class OrthographicCamera extends Camera {
+    left: number
+    right: number
+    top: number
+    bottom: number
+    constructor(
+      left?: number,
+      right?: number,
+      top?: number,
+      bottom?: number,
+      near?: number,
+      far?: number,
+    )
   }
 
   export class Light extends Object3D {}

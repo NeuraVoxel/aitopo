@@ -1,4 +1,5 @@
 import { Fragment, type ChangeEvent } from 'react'
+import type { RenderMode } from '../../src/index.ts'
 import { ADAS_THEME_OPTIONS, isAdasThemeId } from '../lib/adas-theme.ts'
 import type { DemoMode, NetworkDemoApi } from '../hooks/useNetworkDemo.ts'
 
@@ -10,9 +11,12 @@ export type ToolbarProps = Pick<
   | 'canRedo'
   | 'adasTheme'
   | 'adasThemeControls'
+  | 'webglProjectionControls'
+  | 'webglRenderMode'
   | 'setMode'
   | 'setDebug'
   | 'setAdasThemeId'
+  | 'setWebglRenderMode'
   | 'undo'
   | 'redo'
   | 'fitContent'
@@ -35,15 +39,44 @@ export function Toolbar({
   canRedo,
   adasTheme,
   adasThemeControls,
+  webglProjectionControls,
+  webglRenderMode,
   setMode,
   setDebug,
   setAdasThemeId,
+  setWebglRenderMode,
   undo,
   redo,
   fitContent,
 }: ToolbarProps) {
   return (
     <div className="toolbar" role="toolbar" aria-label="Interaction">
+      {webglProjectionControls && (
+        <>
+          {(['2d', '3d'] as const).map((id: RenderMode) => (
+            <button
+              key={id}
+              type="button"
+              className={[
+                'toolbar-btn',
+                webglRenderMode === id ? 'is-active' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              aria-pressed={webglRenderMode === id}
+              title={
+                id === '2d'
+                  ? 'Orthographic projection (topology view)'
+                  : 'Perspective projection (inspect / orbit)'
+              }
+              onClick={() => setWebglRenderMode(id)}
+            >
+              {id === '2d' ? 'Ortho' : 'Perspective'}
+            </button>
+          ))}
+          <span className="toolbar-sep" aria-hidden="true" />
+        </>
+      )}
       {MODES.map((item, index) => {
         const previous = MODES[index - 1]
         return (

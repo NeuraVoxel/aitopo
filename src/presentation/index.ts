@@ -23,3 +23,4 @@ export {
 
 export { installGeometric2dDefaults } from './defaults-2d.ts'
 export { installGeometric3dDefaults } from './defaults-3d.ts'
+export { installGeometricWebglDefaults } from './defaults-webgl.ts'

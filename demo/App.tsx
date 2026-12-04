@@ -19,9 +19,12 @@ export function App() {
         canRedo={demo.canRedo}
         adasTheme={demo.adasTheme}
         adasThemeControls={demo.adasThemeControls}
+        webglProjectionControls={demo.webglProjectionControls}
+        webglRenderMode={demo.webglRenderMode}
         setMode={demo.setMode}
         setDebug={demo.setDebug}
         setAdasThemeId={demo.setAdasThemeId}
+        setWebglRenderMode={demo.setWebglRenderMode}
         undo={demo.undo}
         redo={demo.redo}
         fitContent={demo.fitContent}

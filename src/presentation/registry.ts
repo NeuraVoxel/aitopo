@@ -1,8 +1,13 @@
 /**
- * Kind → Presenter table per {@link RenderMode}.
+ * Kind → Presenter table (mode-scoped transitional slots + kind-primary slots).
  *
- * Resolve order: business override by kind → geometric default by baseKind →
- * shared placeholder (+ optional {@link PresentationRegistryOptions.onMissing}).
+ * Resolve order:
+ * 1. kind-primary business override
+ * 2. mode-scoped business override (transitional)
+ * 3. kind-primary geometric default by baseKind
+ * 4. mode-scoped geometric default by baseKind (transitional)
+ * 5. shared placeholder (+ optional {@link PresentationRegistryOptions.onMissing})
+ *
  * Soft resolve never throws.
  */
 
@@ -38,38 +43,56 @@ function overrideSlotKey(mode: RenderMode, kind: string): string {
 }
 
 /**
- * Presentation registry: geometric defaults + business kind overrides per mode.
+ * Presentation registry: geometric defaults + business kind overrides.
+ * Prefer {@link registerByKind} / {@link setDefaultByKind} for dual-mode WebGL.
  */
 export class PresentationRegistry {
   private readonly defaults = new Map<string, Presenter>()
   private readonly overrides = new Map<string, Presenter>()
+  private readonly kindDefaults = new Map<BaseKind, Presenter>()
+  private readonly kindOverrides = new Map<string, Presenter>()
   private readonly onMissing: PresentationRegistryOptions['onMissing']
 
   constructor(opts?: PresentationRegistryOptions) {
     this.onMissing = opts?.onMissing
   }
 
-  /** Install / replace the geometric default Presenter for a base kind. */
+  /** Install / replace the geometric default Presenter for a base kind (mode-scoped). */
   setDefault(mode: RenderMode, baseKind: BaseKind, presenter: Presenter): void {
     this.defaults.set(defaultSlotKey(mode, baseKind), presenter)
   }
 
-  /** Register a business override for a semantic kind under a mode. */
+  /** Kind-primary geometric default (shared across ortho / perspective). */
+  setDefaultByKind(baseKind: BaseKind, presenter: Presenter): void {
+    this.kindDefaults.set(baseKind, presenter)
+  }
+
+  /** Register a business override for a semantic kind under a mode (transitional). */
   register(mode: RenderMode, kind: string, presenter: Presenter): void {
     this.overrides.set(overrideSlotKey(mode, kind), presenter)
   }
 
+  /** Kind-primary business override (preferred for dual-mode / WebGLRuntime). */
+  registerByKind(kind: string, presenter: Presenter): void {
+    this.kindOverrides.set(kind, presenter)
+  }
+
   /**
-   * Remove a business override (e.g. `install*` disposer).
+   * Remove a mode-scoped business override (e.g. `install*` disposer).
    * No-op when the kind was never registered.
    */
   unregister(mode: RenderMode, kind: string): void {
     this.overrides.delete(overrideSlotKey(mode, kind))
   }
 
+  /** Remove a kind-primary business override. */
+  unregisterByKind(kind: string): void {
+    this.kindOverrides.delete(kind)
+  }
+
   /**
-   * Soft resolve: override by `kind` → default by `baseKind` → placeholder.
-   * Does not throw; calls `onMissing` when falling back to the placeholder.
+   * Soft resolve: kind-primary override → mode override → kind default →
+   * mode default → placeholder.
    */
   resolve(
     mode: RenderMode,
@@ -77,9 +100,14 @@ export class PresentationRegistry {
     baseKind: BaseKind,
   ): Presenter {
     if (kind !== undefined) {
+      const byKind = this.kindOverrides.get(kind)
+      if (byKind !== undefined) return byKind
       const override = this.overrides.get(overrideSlotKey(mode, kind))
       if (override !== undefined) return override
     }
+
+    const kindDefault = this.kindDefaults.get(baseKind)
+    if (kindDefault !== undefined) return kindDefault
 
     const fallback = this.defaults.get(defaultSlotKey(mode, baseKind))
     if (fallback !== undefined) return fallback
