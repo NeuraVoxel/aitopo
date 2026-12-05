@@ -1,0 +1,1 @@
+export const SCENE3D_PACKAGE = '@neuravoxel/aitopo-scene3d' as const
