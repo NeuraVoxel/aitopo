@@ -69,3 +69,25 @@ export const sceneDocumentSchema = z.object({
   entities: z.array(sceneEntitySchema),
   camera: sceneCameraSchema.optional(),
 }) as z.ZodType<SceneDocument>
+
+const scenePatchOpSchema = z.discriminatedUnion('op', [
+  z.object({ op: z.literal('addEntity'), entity: sceneEntitySchema }),
+  z.object({
+    op: z.literal('updateEntity'),
+    id: z.string().min(1),
+    patch: sceneEntitySchema.partial().omit({ id: true }),
+  }),
+  z.object({ op: z.literal('removeEntity'), id: z.string().min(1) }),
+  z.object({ op: z.literal('upsertFrame'), frame: sceneFrameSchema }),
+  z.object({ op: z.literal('removeFrame'), id: z.string().min(1) }),
+  z.object({ op: z.literal('setCamera'), camera: sceneCameraSchema }),
+  z.object({ op: z.literal('setLayer'), layer: sceneLayerSchema }),
+])
+
+/** Validated scene patch payload: ordered ops applied atomically. */
+export const scenePatchSchema = z.object({
+  ops: z.array(scenePatchOpSchema).min(1),
+})
+
+export type ScenePatchOp = z.infer<typeof scenePatchOpSchema>
+export type ScenePatch = z.infer<typeof scenePatchSchema>

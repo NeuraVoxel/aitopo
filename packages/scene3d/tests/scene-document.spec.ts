@@ -35,4 +35,25 @@ describe('parseSceneDocument', () => {
       ],
     })).toThrow(/duplicate/)
   })
+
+  it('fails loud on duplicate frame ids', () => {
+    const pose = { position: { x: 0, y: 0, z: 0 }, orientation: { x: 0, y: 0, z: 0, w: 1 } }
+    expect(() => parseSceneDocument({
+      version: 1,
+      frames: [{ id: 'a', pose }, { id: 'a', pose }],
+      entities: [],
+    })).toThrow(/duplicate/)
+  })
+
+  it('fails loud on unknown frame parentId', () => {
+    expect(() => parseSceneDocument({
+      version: 1,
+      frames: [{
+        id: 'child',
+        parentId: 'missing',
+        pose: { position: { x: 0, y: 0, z: 0 }, orientation: { x: 0, y: 0, z: 0, w: 1 } },
+      }],
+      entities: [],
+    })).toThrow(/parentId/)
+  })
 })
