@@ -87,6 +87,8 @@ export class ThreeRenderer implements Renderer {
     this.viewWidth = viewSize(width)
     this.viewHeight = viewSize(height)
     this.applySize()
+    // setSize writes canvas width/height and clears the bitmap.
+    this.endFrame()
   }
 
   beginFrame(): void {}

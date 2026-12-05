@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import type { SceneExtension } from '../src/extension/types.ts'
 import { SceneHost } from '../src/host/scene-host.ts'
 import type { MessageProjection } from '../src/projection/types.ts'
 import { parseSceneDocument } from '../src/protocol/index.ts'
-import type { SceneCamera, ScenePatchOp } from '../src/protocol/index.ts'
+import type { SceneCamera, SceneDocument, ScenePatchOp } from '../src/protocol/index.ts'
 import { NullRenderer } from '../src/render/null-renderer.ts'
 import type { Renderer } from '../src/render/types.ts'
 
@@ -142,6 +143,75 @@ describe('SceneHost', () => {
     )
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(errors[0]).toContain('boom')
+    host.destroy()
+  })
+
+  it('load and apply keep the previous document when the frame graph or sync fails', () => {
+    const live = new Set<string>()
+    const extension: SceneExtension = {
+      claimedKinds: ['bomb'],
+      create(entity) {
+        live.add(entity.id)
+        return {
+          entityId: entity.id,
+          sync() {
+            if (entity.id === 'bad') throw new Error('sync failed')
+          },
+          dispose() {
+            live.delete(entity.id)
+          },
+        }
+      },
+    }
+    const renderer = new PickingRenderer()
+    const host = new SceneHost({ renderer, extensions: [extension] })
+    host.mount(interactiveElement())
+    const camera: SceneCamera = {
+      mode: 'orbit',
+      target: { x: 0, y: 0, z: 0 },
+      position: { x: 1, y: 2, z: 3 },
+    }
+    const pose = { position: { x: 0, y: 0, z: 0 }, orientation: { x: 0, y: 0, z: 0, w: 1 } }
+    host.load({ version: 1, entities: [{ id: 'keep', kind: 'bomb' }], camera })
+    const published = host.getDocument()
+    const camerasAfterLoad = renderer.synced.length
+
+    const cyclic: SceneDocument = {
+      version: 1,
+      entities: [{ id: 'keep', kind: 'bomb' }],
+      frames: [
+        { id: 'a', parentId: 'b', pose },
+        { id: 'b', parentId: 'a', pose },
+      ],
+      camera,
+    }
+    expect(() => host.load(cyclic)).toThrow(/cycle/)
+    expect(host.getDocument()).toBe(published)
+    expect(renderer.synced).toHaveLength(camerasAfterLoad)
+    expect(live).toEqual(new Set(['keep']))
+
+    expect(() => host.load({
+      version: 1,
+      entities: [{ id: 'keep', kind: 'bomb', frameId: 'missing' }],
+      camera,
+    })).toThrow(/frameId/)
+    expect(host.getDocument()).toBe(published)
+    expect(live).toEqual(new Set(['keep']))
+
+    expect(() => host.load({
+      version: 1,
+      entities: [{ id: 'bad', kind: 'bomb' }],
+      camera: { ...camera, position: { x: 9, y: 9, z: 9 } },
+    })).toThrow(/sync failed/)
+    expect(host.getDocument()).toBe(published)
+    expect(live).toEqual(new Set(['keep']))
+    expect(renderer.synced[renderer.synced.length - 1]).toEqual(camera)
+
+    expect(() => host.apply({
+      ops: [{ op: 'addEntity', entity: { id: 'bad', kind: 'bomb' } }],
+    })).toThrow(/sync failed/)
+    expect(host.getDocument()).toBe(published)
+    expect(live).toEqual(new Set(['keep']))
     host.destroy()
   })
 })

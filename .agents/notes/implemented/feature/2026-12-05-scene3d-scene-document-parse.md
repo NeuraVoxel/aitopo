@@ -10,7 +10,7 @@ Phase-1 scene3d needs a fail-loud JSON boundary for `SceneDocument` independent 
 
 - Wire types live in `packages/scene3d/src/protocol/types.ts`; Zod schema + `parseSceneDocument` mirror root `parseDocument` (first Zod issue path, then graph checks).
 - Pose uses `orientation` (`Quat`), not Euler angles.
-- After schema success: unique entity ids, unique frame ids, and frame `parentId` must reference an existing frame id.
+- After schema success: unique entity ids, unique frame ids, frame `parentId` must reference an existing frame id, the parent chain is acyclic (`world`'s own parent is ignored, matching `TransformTree`), and each entity `frameId` is a listed frame or `world`.
 - Public package exports include `parseSceneDocument`, types, `sceneDocumentSchema`, and identity pose helpers.
 
 ## Alternatives considered
@@ -20,5 +20,5 @@ Phase-1 scene3d needs a fail-loud JSON boundary for `SceneDocument` independent 
 
 ## Consequences
 
-- Patch apply (Task 3) can assume parsed documents satisfy id/parent invariants.
+- Patch apply can assume a parsed document has unique ids, resolvable parents, no frame cycle, and resolvable entity `frameId`s.
 - Consumers must run `pnpm build` in scene3d for `lib/` emit before resolving package `exports`.

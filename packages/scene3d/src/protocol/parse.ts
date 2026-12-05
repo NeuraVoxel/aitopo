@@ -1,5 +1,6 @@
+import { assertEntityFrameIds, assertFrameGraph } from './frame-graph.ts'
 import { sceneDocumentSchema } from './schema.ts'
-import type { SceneDocument, SceneEntity, SceneFrame } from './types.ts'
+import type { SceneDocument, SceneEntity } from './types.ts'
 
 /** Identity orientation (no rotation). */
 export const IDENTITY_ORIENTATION = { x: 0, y: 0, z: 0, w: 1 } as const
@@ -17,7 +18,7 @@ export const IDENTITY_POSE = {
  * Validate and return a SceneDocument.
  * @param input - unknown JSON value.
  * @returns parsed document.
- * @throws when validation fails.
+ * @throws when validation fails, including a frame cycle or an entity frameId that does not resolve.
  */
 export function parseSceneDocument(input: unknown): SceneDocument {
   const result = sceneDocumentSchema.safeParse(input)
@@ -29,8 +30,8 @@ export function parseSceneDocument(input: unknown): SceneDocument {
   }
   const doc = result.data
   assertUniqueEntityIds(doc.entities)
-  assertUniqueFrameIds(doc.frames ?? [])
-  assertFrameParentIds(doc.frames ?? [])
+  assertFrameGraph(doc.frames ?? [])
+  assertEntityFrameIds(doc)
   return doc
 }
 
@@ -41,27 +42,5 @@ function assertUniqueEntityIds(entities: readonly SceneEntity[]): void {
       throw new Error(`duplicate entity id "${entity.id}"`)
     }
     seen.add(entity.id)
-  }
-}
-
-function assertUniqueFrameIds(frames: readonly SceneFrame[]): void {
-  const seen = new Set<string>()
-  for (const frame of frames) {
-    if (seen.has(frame.id)) {
-      throw new Error(`duplicate frame id "${frame.id}"`)
-    }
-    seen.add(frame.id)
-  }
-}
-
-function assertFrameParentIds(frames: readonly SceneFrame[]): void {
-  const byId = new Map(frames.map(f => [f.id, f] as const))
-  for (const frame of frames) {
-    if (frame.parentId === undefined) continue
-    if (!byId.has(frame.parentId)) {
-      throw new Error(
-        `SceneFrame ${frame.id}: parentId ${frame.parentId} not found`,
-      )
-    }
   }
 }

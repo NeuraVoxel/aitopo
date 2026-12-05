@@ -10,7 +10,7 @@ Status: implemented
 
 - 线类型在 `packages/scene3d/src/protocol/types.ts`；Zod + `parseSceneDocument` 对齐根包 `parseDocument`（首个 Zod 路径，再图约束）。
 - 姿态字段为 `orientation`（`Quat`），不用欧拉角。
-- schema 通过后：实体 id、帧 id 唯一；帧 `parentId` 必须指向已存在帧。
+- schema 通过后：实体 id、帧 id 唯一；帧 `parentId` 必须指向已存在帧；父链无环（`world` 自身的 parent 被忽略，与 `TransformTree` 一致）；实体 `frameId` 必须是已列出的帧或 `world`。
 - 包入口导出 `parseSceneDocument`、类型、`sceneDocumentSchema` 与恒等姿态辅助常量。
 
 ## Alternatives considered
@@ -20,5 +20,5 @@ Status: implemented
 
 ## Consequences
 
-- Task 3 patch apply 可假定解析结果满足 id/parent 不变量。
+- Patch apply 可假定解析结果 id 唯一、parent 可解析、帧图无环、实体 `frameId` 可解析。
 - 消费方需在 scene3d 内 `pnpm build` 生成 `lib/` 后再解析包 exports。

@@ -9,7 +9,7 @@ Scene3d editors and undo stacks need immutable, validated batch mutations on `Sc
 ## Decision
 
 - `scenePatchSchema` in `packages/scene3d/src/protocol/schema.ts` validates ops: `addEntity`, `updateEntity`, `removeEntity`, `upsertFrame`, `removeFrame`, `setCamera`, `setLayer`.
-- `applyScenePatch` validates then applies via `structuredClone`; `updateEntity` replaces `params`/`data` objects when present; missing entity/frame ids throw before write; frame parent graph re-checked after apply.
+- `applyScenePatch` validates then applies via `structuredClone`; `updateEntity` replaces `params`/`data` objects when present; missing entity/frame ids throw before write; after apply, the frame parent graph is re-checked (including cycles) and each entity `frameId` must be a listed frame or `world`.
 - `invertSceneOp` / `invertScenePatch` walk forward ops in order and emit reverse inverse list; `setCamera` and new `setLayer` inverts return `[]` when no prior snapshot exists.
 - Exported from `packages/scene3d/src/protocol/index.ts` (not root `src/`).
 

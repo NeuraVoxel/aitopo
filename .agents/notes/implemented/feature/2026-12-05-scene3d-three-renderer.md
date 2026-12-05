@@ -10,6 +10,7 @@ Status: implemented
 
 - Only modules under `packages/scene3d/src/render/three/` import `three`. The public entry exports `ThreeRenderer`, `createDefaultAssetLoader()`, and `AssetLoader`. Their signatures use `unknown`, `SceneCamera`, and DOM types.
 - `Renderer.capabilities.picking === true` is the signal `SceneHost` uses to attach orbit drag, wheel zoom, and hover/click. The adapter also provides `gpu`, `syncCamera`, `pickAt`, and `eventTarget`.
+- `resize` applies the viewport and then calls `endFrame`. Three's `setSize` clears the drawing buffer, so a resize after `load` still shows the current scene.
 - Orbit math in `packages/scene3d/src/host/camera-orbit.ts` does not use WebGL. It returns a serializable `SceneCamera`. Pointer +x decreases azimuth; pointer up raises elevation; wheel `deltaY` > 0 increases radius.
 - The adapter returns nearest entity ids. `firstPickableHit` drops a hit when the entity or its layer has `visible === false` or `pickable === false`.
 - A mesh `params.uri` calls `AssetLoader.loadGltf`. Failure emits `{ type: 'error', message, cause? }` and does not throw out of `load`. When `gpu` is null, mesh, axes, and instances stay stubs.

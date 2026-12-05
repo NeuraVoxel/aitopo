@@ -8,6 +8,7 @@ import { TransformTree } from '../model/transform-tree.ts'
 import { isEntityPickable } from '../model/visibility.ts'
 import { NoopMessageProjection } from '../projection/noop.ts'
 import type { MessageEvent, MessageProjection } from '../projection/types.ts'
+import { assertEntityFrameIds } from '../protocol/frame-graph.ts'
 import { applyScenePatch, parseSceneDocument } from '../protocol/index.ts'
 import type { SceneCamera, SceneDocument } from '../protocol/types.ts'
 import { NullRenderer } from '../render/null-renderer.ts'
@@ -85,18 +86,23 @@ export class SceneHost {
     this.requestFrame()
   }
 
+  /**
+   * Replace the scene.
+   * Assigns the document only after the frame graph and registry sync succeed.
+   * A throw leaves the previous document and a registry synced to that document.
+   */
   load(doc: SceneDocument): void {
     if (this.destroyed) return
-    this.doc = doc
-    this.renderer.syncCamera?.(doc.camera ?? DEFAULT_ORBIT_CAMERA)
-    this.syncScene()
+    this.replaceDocument(doc)
   }
 
+  /**
+   * Apply a patch, then publish the result only after sync succeeds.
+   * @throws when the patch is invalid or sync fails. The previous document stays published.
+   */
   apply(patch: unknown): void {
     if (this.destroyed) return
-    this.doc = applyScenePatch(this.doc, patch)
-    this.renderer.syncCamera?.(this.doc.camera ?? DEFAULT_ORBIT_CAMERA)
-    this.syncScene()
+    this.replaceDocument(applyScenePatch(this.doc, patch))
   }
 
   setCamera(camera: SceneCamera): void {
@@ -146,8 +152,24 @@ export class SceneHost {
     this.listeners.clear()
   }
 
-  private syncScene(): void {
-    const tree = TransformTree.fromFrames(this.doc.frames ?? [])
+  private replaceDocument(next: SceneDocument): void {
+    const tree = TransformTree.fromFrames(next.frames ?? [])
+    assertEntityFrameIds(next)
+    const previous = this.doc
+    try {
+      this.projectDocument(next, tree)
+    } catch (error) {
+      this.projectDocument(previous, TransformTree.fromFrames(previous.frames ?? []))
+      this.requestFrame()
+      throw error
+    }
+    this.doc = next
+    this.refreshHover()
+    this.requestFrame()
+  }
+
+  private projectDocument(doc: SceneDocument, tree: TransformTree): void {
+    this.renderer.syncCamera?.(doc.camera ?? DEFAULT_ORBIT_CAMERA)
     const ctx: ExtensionContext = {
       renderer: this.renderer,
       tree,
@@ -155,11 +177,9 @@ export class SceneHost {
       loadGltf: this.loadGltf,
       reportError: this.reportError,
       requestFrame: this.requestFrame,
-      ...(this.doc.layers !== undefined ? { layers: this.doc.layers } : {}),
+      ...(doc.layers !== undefined ? { layers: doc.layers } : {}),
     }
-    this.registry.syncDocument(this.doc, ctx)
-    this.refreshHover()
-    this.requestFrame()
+    this.registry.syncDocument(doc, ctx)
   }
 
   private readonly loadGltf = (uri: string): Promise<unknown> => this.assetLoader.loadGltf(uri)

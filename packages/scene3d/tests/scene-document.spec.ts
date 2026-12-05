@@ -56,4 +56,31 @@ describe('parseSceneDocument', () => {
       entities: [],
     })).toThrow(/parentId/)
   })
+
+  it('accepts an entity frameId of world when the frame list omits it', () => {
+    const doc = parseSceneDocument({
+      version: 1,
+      entities: [{ id: 'a', kind: 'axes', frameId: 'world' }],
+    })
+    expect(doc.entities[0]?.frameId).toBe('world')
+  })
+
+  it('fails loud on a frame parent cycle', () => {
+    const pose = { position: { x: 0, y: 0, z: 0 }, orientation: { x: 0, y: 0, z: 0, w: 1 } }
+    expect(() => parseSceneDocument({
+      version: 1,
+      frames: [
+        { id: 'a', parentId: 'b', pose },
+        { id: 'b', parentId: 'a', pose },
+      ],
+      entities: [],
+    })).toThrow(/cycle/)
+  })
+
+  it('fails loud on an entity frameId that names no frame', () => {
+    expect(() => parseSceneDocument({
+      version: 1,
+      entities: [{ id: 'a', kind: 'axes', frameId: 'missing' }],
+    })).toThrow(/frameId/)
+  })
 })

@@ -9,7 +9,7 @@ Scene3d 编辑与撤销栈需要对 `SceneDocument` 做不可变、可校验的�
 ## Decision
 
 - `packages/scene3d/src/protocol/schema.ts` 中 `scenePatchSchema` 校验操作：`addEntity`、`updateEntity`、`removeEntity`、`upsertFrame`、`removeFrame`、`setCamera`、`setLayer`。
-- `applyScenePatch` 先校验再 `structuredClone` 应用；`updateEntity` 在传入时整体替换 `params`/`data`；缺失实体/帧 id 在写入前抛错；应用后复检帧 parent 图。
+- `applyScenePatch` 先校验再 `structuredClone` 应用；`updateEntity` 在传入时整体替换 `params`/`data`；缺失实体/帧 id 在写入前抛错；应用后复检帧 parent 图（含环），且每个实体 `frameId` 必须是已列出的帧或 `world`。
 - `invertSceneOp` / `invertScenePatch` 按正向顺序求逆并反序输出；无前态的 `setCamera`、新建 `setLayer` 的 invert 返回 `[]`。
 - 自 `packages/scene3d/src/protocol/index.ts` 导出（不经根 `src/`）。
 

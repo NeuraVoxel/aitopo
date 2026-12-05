@@ -160,6 +160,34 @@ describe('extensions with a three gpu bag', () => {
   })
 })
 
+describe('ThreeRenderer.resize', () => {
+  it('draws after applying the size', () => {
+    const renderer = new ThreeRenderer()
+    const proto = Object.getPrototypeOf(renderer) as {
+      applySize(): void
+      endFrame(): void
+    }
+    const applySize = proto.applySize
+    const endFrame = proto.endFrame
+    const order: string[] = []
+    proto.applySize = function applySizeSpy(this: unknown) {
+      order.push('size')
+      return applySize.call(this)
+    }
+    proto.endFrame = function endFrameSpy(this: unknown) {
+      order.push('draw')
+      return endFrame.call(this)
+    }
+    try {
+      renderer.resize(640, 480)
+      expect(order).toEqual(['size', 'draw'])
+    } finally {
+      proto.applySize = applySize
+      proto.endFrame = endFrame
+    }
+  })
+})
+
 describe('ThreeRenderer WebGL', () => {
   const run = hasWebGL() ? it : it.skip
 

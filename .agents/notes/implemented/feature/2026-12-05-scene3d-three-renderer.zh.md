@@ -10,6 +10,7 @@ Status: implemented
 
 - 只有 `packages/scene3d/src/render/three/` 下的模块可以 `import` `three`。包入口导出 `ThreeRenderer`、`createDefaultAssetLoader()` 和 `AssetLoader`。签名使用 `unknown`、`SceneCamera` 和 DOM 类型。
 - `Renderer.capabilities.picking === true` 时，`SceneHost` 挂上轨道拖拽、滚轮缩放和悬停/点击。适配器同时提供 `gpu`、`syncCamera`、`pickAt` 和 `eventTarget`。
+- `resize` 应用视口后调用 `endFrame`。Three 的 `setSize` 会清空绘制缓冲，因此 `load` 之后的 resize 仍显示当前场景。
 - `packages/scene3d/src/host/camera-orbit.ts` 的轨道数学不使用 WebGL，返回可序列化的 `SceneCamera`。指针 +x 减小方位角；指针上移抬高仰角；滚轮 `deltaY` > 0 增大半径。
 - 适配器返回由近到远的实体 id。实体或其图层 `visible === false` 或 `pickable === false` 时，`firstPickableHit` 丢弃该命中。
 - mesh 的 `params.uri` 调用 `AssetLoader.loadGltf`。失败发出 `{ type: 'error', message, cause? }`，不从 `load` 抛出。`gpu` 为 null 时，mesh、axes、instances 仍是 stub。

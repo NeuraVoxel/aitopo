@@ -2,6 +2,7 @@
  * Immutable ScenePatch application on SceneDocument.
  */
 
+import { assertEntityFrameIds, assertFrameGraph } from './frame-graph.ts'
 import { IDENTITY_ORIENTATION, IDENTITY_POSITION } from './parse.ts'
 import { scenePatchSchema, type ScenePatch, type ScenePatchOp } from './schema.ts'
 import type {
@@ -21,7 +22,7 @@ export type { ScenePatch, ScenePatchOp }
  * @param doc - current document (not mutated).
  * @param patch - ops list (validated).
  * @returns next document.
- * @throws on invalid patch or missing referents.
+ * @throws on invalid patch, a missing referent, a frame cycle, or an entity frameId that does not resolve.
  */
 export function applyScenePatch(doc: SceneDocument, patch: unknown): SceneDocument {
   const parsed = scenePatchSchema.safeParse(patch)
@@ -35,6 +36,7 @@ export function applyScenePatch(doc: SceneDocument, patch: unknown): SceneDocume
     next = applySceneOp(next, op)
   }
   assertFrameGraph(next.frames ?? [])
+  assertEntityFrameIds(next)
   return next
 }
 
@@ -221,23 +223,4 @@ function asCameraFromPatch(raw: PatchCamera): SceneCamera {
     position: raw.position,
     ...(raw.up !== undefined ? { up: raw.up } : {}),
   })
-}
-
-function assertFrameGraph(frames: readonly SceneFrame[]): void {
-  const seen = new Set<string>()
-  for (const frame of frames) {
-    if (seen.has(frame.id)) {
-      throw new Error(`duplicate frame id "${frame.id}"`)
-    }
-    seen.add(frame.id)
-  }
-  const byId = new Map(frames.map(f => [f.id, f] as const))
-  for (const frame of frames) {
-    if (frame.parentId === undefined) continue
-    if (!byId.has(frame.parentId)) {
-      throw new Error(
-        `SceneFrame ${frame.id}: parentId ${frame.parentId} not found`,
-      )
-    }
-  }
 }

@@ -28,6 +28,30 @@ describe('applyScenePatch', () => {
     expect(doc.entities[0]?.params).toEqual({ primitive: 'sphere' })
   })
 
+  it('fails loud on a frame cycle or a dangling entity frameId', () => {
+    const pose = { position: { x: 0, y: 0, z: 0 }, orientation: { x: 0, y: 0, z: 0, w: 1 } }
+    const doc = parseSceneDocument({
+      version: 1,
+      frames: [{ id: 'a', pose }],
+      entities: [],
+    })
+    expect(() => applyScenePatch(doc, {
+      ops: [
+        { op: 'upsertFrame', frame: { id: 'b', parentId: 'a', pose } },
+        { op: 'upsertFrame', frame: { id: 'a', parentId: 'b', pose } },
+      ],
+    })).toThrow(/cycle/)
+    expect(doc.frames?.map(frame => frame.id)).toEqual(['a'])
+
+    const withEntity = applyScenePatch(empty(), {
+      ops: [{ op: 'addEntity', entity: { id: 'e1', kind: 'axes' } }],
+    })
+    expect(() => applyScenePatch(withEntity, {
+      ops: [{ op: 'updateEntity', id: 'e1', patch: { frameId: 'missing' } }],
+    })).toThrow(/frameId/)
+    expect(withEntity.entities[0]?.frameId).toBeUndefined()
+  })
+
   it('fails loud on missing entity id for update/remove', () => {
     const doc = empty()
     expect(() => applyScenePatch(doc, {
