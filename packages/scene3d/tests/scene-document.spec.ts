@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest'
+import { parseSceneDocument } from '../src/protocol/index.ts'
+
+describe('parseSceneDocument', () => {
+  it('accepts minimal document', () => {
+    const doc = parseSceneDocument({ version: 1, entities: [] })
+    expect(doc.version).toBe(1)
+    expect(doc.entities).toEqual([])
+  })
+
+  it('accepts mesh entity with pose quaternion', () => {
+    const doc = parseSceneDocument({
+      version: 1,
+      frames: [{ id: 'world', pose: { position: { x: 0, y: 0, z: 0 }, orientation: { x: 0, y: 0, z: 0, w: 1 } } }],
+      entities: [{
+        id: 'box1',
+        kind: 'mesh',
+        frameId: 'world',
+        params: { primitive: 'box', size: [1, 1, 1] },
+      }],
+    })
+    expect(doc.entities[0]?.kind).toBe('mesh')
+  })
+
+  it('fails loud on missing version', () => {
+    expect(() => parseSceneDocument({ entities: [] })).toThrow(/SceneDocument parse failed/)
+  })
+
+  it('fails loud on duplicate entity ids', () => {
+    expect(() => parseSceneDocument({
+      version: 1,
+      entities: [
+        { id: 'a', kind: 'axes' },
+        { id: 'a', kind: 'group' },
+      ],
+    })).toThrow(/duplicate/)
+  })
+})
