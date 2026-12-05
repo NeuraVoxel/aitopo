@@ -41,6 +41,26 @@
         background: rgba(3, 10, 20, 0.75);
         color: #828791;
       }
+      #perf {
+        position: fixed;
+        z-index: 2;
+        top: 10px;
+        right: 12px;
+        min-width: 132px;
+        padding: 8px 10px;
+        border: 1px solid #40444a;
+        border-radius: 4px;
+        background: rgba(3, 10, 20, 0.88);
+        color: #b8c0c8;
+        font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: pre;
+        pointer-events: none;
+        user-select: none;
+      }
+      #perf .fps {
+        color: #7dffa3;
+        font-weight: 600;
+      }
     </style>
   </head>
   <body>
@@ -48,6 +68,7 @@
       <strong>scene3d-host</strong> — loads <code>scene.json</code> through
       <code>SceneHost</code> + <code>ThreeRenderer</code>. Experiment only; not Studio.
     </div>
+    <div id="perf" aria-live="polite">fps —</div>
     <div id="status">Loading scene…</div>
     <div id="view"></div>
     <script type="module" src="/main.ts"></script>

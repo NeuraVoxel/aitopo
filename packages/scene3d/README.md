@@ -17,7 +17,7 @@ Consumers depend on this package entry only. **Three.js** is a private implement
 
 `SceneHost` registers built-in kinds (`group`, `mesh`, `instances`, `axes`) by default. Pass `renderer: new ThreeRenderer()` for WebGL; omit for headless `NullRenderer` (tests).
 
-`ThreeRenderer` enables orbit drag, wheel zoom, and hover/click picking when `capabilities.picking` is true. Pointer listeners attach to `eventTarget()` when the adapter exposes a canvas. glTF loads for `mesh` entities use `createDefaultAssetLoader()`; failures emit `{ type: 'error', message }`.
+`ThreeRenderer` enables orbit drag, wheel zoom, and hover/click picking when `capabilities.picking` is true. Pointer listeners attach to `eventTarget()` when the adapter exposes a canvas. glTF loads for `mesh` entities use `createDefaultAssetLoader()`; failures emit `{ type: 'error', message }`. `getPerfSnapshot()` returns the last frame’s draw/triangle/memory counters for host HUDs (FPS still requires the host’s own paint loop).
 
 ## Demo
 

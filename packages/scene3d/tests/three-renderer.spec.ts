@@ -188,6 +188,13 @@ describe('ThreeRenderer.resize', () => {
   })
 })
 
+describe('ThreeRenderer.getPerfSnapshot', () => {
+  it('returns null before mount', () => {
+    const renderer = new ThreeRenderer()
+    expect(renderer.getPerfSnapshot()).toBeNull()
+  })
+})
+
 describe('ThreeRenderer WebGL', () => {
   const run = hasWebGL() ? it : it.skip
 
@@ -201,6 +208,9 @@ describe('ThreeRenderer WebGL', () => {
     host.mount(el)
     host.load(parseSceneDocument({ version: 1, entities: [{ id: 'a', kind: 'axes' }] }))
     renderer.resize(640, 480)
+    const snap = renderer.getPerfSnapshot()
+    expect(snap).not.toBeNull()
+    expect(snap!.drawCalls).toBeGreaterThanOrEqual(0)
     host.destroy()
     el.remove()
   })

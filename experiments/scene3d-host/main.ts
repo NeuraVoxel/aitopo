@@ -7,6 +7,7 @@ import {
 import sceneJson from './scene.json'
 
 const statusEl = document.querySelector('#status')
+const perfEl = document.querySelector('#perf')
 const viewEl = document.querySelector('#view')
 
 function setStatus(text: string): void {
@@ -45,7 +46,50 @@ resize()
 const observer = new ResizeObserver(resize)
 observer.observe(viewEl)
 
+let rafId = 0
+let frames = 0
+let fpsWindowStart = performance.now()
+let displayFps = 0
+let displayMs = 0
+
+function paintPerfHud(): void {
+  if (!(perfEl instanceof HTMLElement)) return
+  const snap = renderer.getPerfSnapshot()
+  if (!snap) {
+    perfEl.textContent = 'fps —'
+    return
+  }
+  perfEl.innerHTML =
+    `<span class="fps">${displayFps} fps</span>  ${displayMs.toFixed(1)} ms\n` +
+    `calls  ${snap.drawCalls}\n` +
+    `tris   ${snap.triangles}\n` +
+    `lines  ${snap.lines}\n` +
+    `geom   ${snap.geometries}\n` +
+    `tex    ${snap.textures}`
+}
+
+function tick(now: number): void {
+  const frameStart = performance.now()
+  renderer.beginFrame()
+  renderer.endFrame()
+  const frameMs = performance.now() - frameStart
+  frames += 1
+  const elapsed = now - fpsWindowStart
+  if (elapsed >= 500) {
+    displayFps = Math.round((frames * 1000) / elapsed)
+    displayMs = frameMs
+    frames = 0
+    fpsWindowStart = now
+    paintPerfHud()
+  }
+  rafId = requestAnimationFrame(tick)
+}
+
+rafId = requestAnimationFrame(tick)
+paintPerfHud()
+
 window.addEventListener('beforeunload', () => {
+  cancelAnimationFrame(rafId)
   observer.disconnect()
   host.destroy()
 })

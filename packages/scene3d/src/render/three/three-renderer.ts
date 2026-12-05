@@ -15,6 +15,16 @@ import type { SceneCamera } from '../../protocol/types.ts'
 import type { Renderer } from '../types.ts'
 import type { ThreeGpu } from './gpu.ts'
 
+/** Snapshot of the last `endFrame` WebGL counters (Three.js `info`). */
+export interface ThreeRendererPerfSnapshot {
+  readonly drawCalls: number
+  readonly triangles: number
+  readonly points: number
+  readonly lines: number
+  readonly geometries: number
+  readonly textures: number
+}
+
 /**
  * WebGL adapter. Public methods take and return scene3d values only.
  * `capabilities.picking` is how SceneHost discovers orbit and raycast support.
@@ -96,6 +106,23 @@ export class ThreeRenderer implements Renderer {
   endFrame(): void {
     if (!this.gl) return
     this.gl.render(this.scene, this.camera)
+  }
+
+  /**
+   * Counters from the most recent `endFrame` (null until mounted).
+   * Hosts that want FPS must drive a continuous paint loop themselves.
+   */
+  getPerfSnapshot(): ThreeRendererPerfSnapshot | null {
+    if (!this.gl) return null
+    const { render, memory } = this.gl.info
+    return {
+      drawCalls: render.calls,
+      triangles: render.triangles,
+      points: render.points,
+      lines: render.lines,
+      geometries: memory.geometries,
+      textures: memory.textures,
+    }
   }
 
   dispose(): void {
