@@ -1,0 +1,19 @@
+{
+  "name": "scene3d-host-experiment",
+  "private": true,
+  "type": "module",
+  "description": "Static SceneDocument host for @neuravoxel/aitopo-scene3d (not Studio).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.180.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}

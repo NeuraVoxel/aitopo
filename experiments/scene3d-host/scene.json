@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "scene3d-host static demo",
+    "units": "m"
+  },
+  "frames": [
+    {
+      "id": "world",
+      "pose": {
+        "position": { "x": 0, "y": 0, "z": 0 },
+        "orientation": { "x": 0, "y": 0, "z": 0, "w": 1 }
+      }
+    }
+  ],
+  "entities": [
+    {
+      "id": "world-axes",
+      "kind": "axes",
+      "frameId": "world"
+    },
+    {
+      "id": "hero-box",
+      "kind": "mesh",
+      "frameId": "world",
+      "pose": {
+        "position": { "x": 0, "y": 0.5, "z": 0 },
+        "orientation": { "x": 0, "y": 0, "z": 0, "w": 1 }
+      },
+      "params": {
+        "primitive": "box",
+        "size": [1, 1, 1]
+      }
+    },
+    {
+      "id": "row",
+      "kind": "instances",
+      "frameId": "world",
+      "pose": {
+        "position": { "x": 0, "y": 0.25, "z": -2.5 },
+        "orientation": { "x": 0, "y": 0, "z": 0, "w": 1 }
+      },
+      "params": {
+        "primitive": "box",
+        "poses": [
+          {
+            "position": { "x": -1.2, "y": 0, "z": 0 },
+            "orientation": { "x": 0, "y": 0, "z": 0, "w": 1 }
+          },
+          {
+            "position": { "x": 0, "y": 0, "z": 0 },
+            "orientation": { "x": 0, "y": 0, "z": 0, "w": 1 }
+          },
+          {
+            "position": { "x": 1.2, "y": 0, "z": 0 },
+            "orientation": { "x": 0, "y": 0, "z": 0, "w": 1 }
+          }
+        ]
+      }
+    }
+  ],
+  "camera": {
+    "mode": "orbit",
+    "target": { "x": 0, "y": 0.4, "z": -0.5 },
+    "position": { "x": 5, "y": 4, "z": 6 },
+    "up": { "x": 0, "y": 1, "z": 0 }
+  }
+}
