@@ -15,7 +15,7 @@ Status: implemented
 - mesh 的 `params.uri` 调用 `AssetLoader.loadGltf`。失败发出 `{ type: 'error', message, cause? }`，不从 `load` 抛出。`gpu` 为 null 时，mesh、axes、instances 仍是 stub。
 - `GroupExtension` 不创建 GPU 对象。子节点位置来自 `TransformTree` 的世界姿态。
 
-见 [Scene3D engine library](../../proposed/architecture/2026-12-05-scene3d-engine-library.md)。
+见 [Scene3D engine library](../architecture/2026-12-05-scene3d-engine-library.zh.md)。
 
 ## Alternatives considered
 

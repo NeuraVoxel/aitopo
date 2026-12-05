@@ -15,7 +15,7 @@ Status: implemented
 - A mesh `params.uri` calls `AssetLoader.loadGltf`. Failure emits `{ type: 'error', message, cause? }` and does not throw out of `load`. When `gpu` is null, mesh, axes, and instances stay stubs.
 - `GroupExtension` does not create a GPU object. Child placement uses `TransformTree` world poses.
 
-See [Scene3D engine library](../../proposed/architecture/2026-12-05-scene3d-engine-library.md).
+See [Scene3D engine library](../architecture/2026-12-05-scene3d-engine-library.md).
 
 ## Alternatives considered
 

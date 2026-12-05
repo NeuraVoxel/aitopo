@@ -23,6 +23,7 @@ Humans and models share a versioned **Document / Patch / Events** protocol. Inte
 - GraphNode attachments (label/label2/icon/tooltip): [.agents/notes/implemented/architecture/2026-09-11-graph-node-attachments.md](.agents/notes/implemented/architecture/2026-09-11-graph-node-attachments.md)
 - GraphEdge attachments (label/label2/tooltip/alarm + style/arrows): [.agents/notes/implemented/architecture/2026-09-12-graph-edge-attachments.md](.agents/notes/implemented/architecture/2026-09-12-graph-edge-attachments.md)
 - GraphGroup attachments + expand/collapse: [.agents/notes/implemented/architecture/2026-09-12-graph-group-attachments.md](.agents/notes/implemented/architecture/2026-09-12-graph-group-attachments.md)
+- Scene3D sibling engine (`@neuravoxel/aitopo-scene3d`, not Wave N): [packages/scene3d/README.md](packages/scene3d/README.md) · [architecture note](.agents/notes/implemented/architecture/2026-12-05-scene3d-engine-library.md)
 - Performance roadmap (Waves J–N, proposed): [.agents/notes/proposed/architecture/2026-09-11-performance-roadmap.md](.agents/notes/proposed/architecture/2026-09-11-performance-roadmap.md)
 - Demo showcase shell (catalog / modes / property panel): [.agents/notes/implemented/feature/2026-09-12-demo-showcase-shell.md](.agents/notes/implemented/feature/2026-09-12-demo-showcase-shell.md)
 
