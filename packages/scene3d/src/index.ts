@@ -12,9 +12,14 @@ export type {
   Vec3,
 } from './protocol/index.ts'
 export {
+  applyScenePatch,
   IDENTITY_ORIENTATION,
   IDENTITY_POSE,
   IDENTITY_POSITION,
+  invertSceneOp,
+  invertScenePatch,
   parseSceneDocument,
   sceneDocumentSchema,
+  scenePatchSchema,
 } from './protocol/index.ts'
+export type { ScenePatch, ScenePatchOp } from './protocol/index.ts'

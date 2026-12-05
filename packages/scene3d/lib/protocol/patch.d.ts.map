@@ -1,1 +1,0 @@
-{"version":3,"file":"patch.d.ts","sourceRoot":"","sources":["../../src/protocol/patch.ts"],"names":[],"mappings":"AAAA;;GAEG;AAGH,OAAO,EAAoB,KAAK,UAAU,EAAE,KAAK,YAAY,EAAE,MAAM,aAAa,CAAA;AAClF,OAAO,KAAK,EAGV,aAAa,EAKd,MAAM,YAAY,CAAA;AAEnB,YAAY,EAAE,UAAU,EAAE,YAAY,EAAE,CAAA;AAExC;;;;;;GAMG;AACH,wBAAgB,eAAe,CAAC,GAAG,EAAE,aAAa,EAAE,KAAK,EAAE,OAAO,GAAG,aAAa,CAajF"}
